@@ -1,0 +1,582 @@
+# inferzero contributor kit, 2026-12-25 12:19
+release: inferzero 2026.12.24.01-59e6ad80 (built 2026-12-24 23:42, commit 59e6ad80)
+OS: Windows 10.0.26300.0
+CPU: AMD Ryzen 7 7700 8-Core Processor              ; RAM: 31 GB
+GPU: Intel(R) Arc(TM) B580 Graphics, driver 32.0.101.9261, PCI E20B
+GPU: AMD Radeon(TM) Graphics, driver 32.0.21042.62, PCI 164E
+device: the default
+switches cleared for the runs: -
+step limit: 600 s (a run longer is taken for a hang and stopped; the depth runs have their own)
+shared GEMM layer: off (the default)
+
+# model: Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf (19.11 GB)
+
+## A. kernels (ARC_GEMM_PLAN=1)
+runz <model> --bench-pp 512 --n 16  (ARC_GEMM_PLAN=1)
+inferzero: kernels compiled by OpenCL platform "Intel(R) OpenCL Graphics (discrete)" (Intel(R) Arc(TM) B580 Graphics, driver 32.0.101.9261, PCI id 0xe20b); platforms: Intel(R) OpenCL Graphics (discrete), AMD Accelerated Parallel Processing
+inferzero: GPU 0 (Intel(R) Arc(TM) B580 Graphics): no 8-lane sub-groups, so the 16-lane kernels
+inferzero: Qwen4 with its trained sparse attention (QSA; ARC_QSA=0: full attention)
+inferzero: Windows lets this process keep 11.08 GiB on the GPU (its WDDM budget, read from "Intel(R) Arc(TM) B580 Graphics"), less than the card's 11.60 GiB: the memory plans count 11.08 (ARC_WDDM_BUDGET=0: the card's)
+inferzero: experts read from the SSD are also kept in RAM, up to 10.6 GiB (capped by what Windows lets the GPU map of RAM: 14.8 GiB, 0.2 in use) (the experts the GPU's cache does not hold; ARC_XTIER_COMP=0: the ones read first)
+inferzero: kernels from <inferzero>\zero\kernels
+inferzero: ARC_MT_STACK=1: 2-8 row stacked projections fused in one gemv_mt launch
+gemm-plan: self_check | - | M load | - -> gemm [grf256 -DQTYPE=8 -DACT32 -DNO_SG8] grid 256x1 local 16x1 | fused: - | at zero/engine_setup.h:922 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: xmx_check | - | M load | - -> gemm [-DQTYPE=101 -DACT32 -DNO_SG8] grid 128x2 local 16x2 | fused: - | at zero/engine_setup.h:1035 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: xmx_check | - | M load | - -> gemm [-DQTYPE=101 -DACT32 -DXMX -DTP=8 -DX2D -DX2D_PF -DNO_SG8] grid 128x2 local 16x2 | fused: - | at zero/engine_setup.h:1035 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: xmx_check | - | M load | - -> gemm [-DQTYPE=101 -DNO_SG8] grid 128x2 local 16x2 | fused: - | at zero/engine_setup.h:1035 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: xmx_check | - | M load | - -> gemm [-DQTYPE=101 -DXMX -DTP=8 -DX2D -DX2D_PF -DNO_SG8] grid 128x2 local 16x2 | fused: - | at zero/engine_setup.h:1035 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: xmx_check | - | M load | - -> gemm [-DQTYPE=100 -DACT32 -DNO_SG8] grid 128x2 local 16x2 | fused: - | at zero/engine_setup.h:1035 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: xmx_check | - | M load | - -> gemm [-DQTYPE=100 -DACT32 -DXMX -DTP=8 -DX2D -DX2D_PF -DNO_SG8] grid 128x2 local 16x2 | fused: - | at zero/engine_setup.h:1035 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: xmx_check | - | M load | - -> gemm [-DQTYPE=100 -DNO_SG8] grid 128x2 local 16x2 | fused: - | at zero/engine_setup.h:1035 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: xmx_check | - | M load | - -> gemm [grf256 -DQTYPE=100 -DXMX -DTP=8 -DX2D -DX2D_PF -DNO_SG8] grid 128x2 local 16x2 | fused: - | at zero/engine_setup.h:1035 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: xmx_check | - | M load | - -> gemm [-DQTYPE=103 -DACT32 -DNO_SG8] grid 128x2 local 16x2 | fused: - | at zero/engine_setup.h:1035 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: xmx_check | - | M load | - -> gemm [-DQTYPE=103 -DACT32 -DXMX -DTP=8 -DX2D -DX2D_PF -DNO_SG8] grid 128x2 local 16x2 | fused: - | at zero/engine_setup.h:1035 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: xmx_check | - | M load | - -> gemm [-DQTYPE=103 -DNO_SG8] grid 128x2 local 16x2 | fused: - | at zero/engine_setup.h:1035 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: xmx_check | - | M load | - -> gemm [-DQTYPE=103 -DXMX -DTP=8 -DX2D -DX2D_PF -DNO_SG8] grid 128x2 local 16x2 | fused: - | at zero/engine_setup.h:1035 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: xmx_check | - | M load | - -> gemm [-DQTYPE=102 -DACT32 -DNO_SG8] grid 128x2 local 16x2 | fused: - | at zero/engine_setup.h:1035 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: xmx_check | - | M load | - -> gemm [grf256 -DQTYPE=102 -DACT32 -DW8M_TP_KEEP -DXMX -DTP=8 -DX2D -DX2D_PF -DNO_SG8] grid 128x2 local 16x2 | fused: - | at zero/engine_setup.h:1035 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: xmx_check | - | M load | - -> gemm [-DQTYPE=102 -DNO_SG8] grid 128x2 local 16x2 | fused: - | at zero/engine_setup.h:1035 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: xmx_check | - | M load | - -> gemm [grf256 -DQTYPE=102 -DW8M_TP_KEEP -DXMX -DTP=8 -DX2D -DX2D_PF -DNO_SG8] grid 128x2 local 16x2 | fused: - | at zero/engine_setup.h:1035 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: xmx_check | - | M load | - -> gemm [-DQTYPE=8 -DACT32 -DNO_SG8] grid 128x2 local 16x2 | fused: - | at zero/engine_setup.h:1035 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: xmx_check | - | M load | - -> gemm [-DQTYPE=8 -DACT32 -DXMX -DTP=8 -DX2D -DX2D_PF -DNO_SG8] grid 128x2 local 16x2 | fused: - | at zero/engine_setup.h:1035 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: xmx_check | - | M load | - -> gemm [-DQTYPE=8 -DNO_SG8] grid 128x2 local 16x2 | fused: - | at zero/engine_setup.h:1035 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: xmx_check | - | M load | - -> gemm [-DQTYPE=8 -DXMX -DTP=8 -DX2D -DX2D_PF -DNO_SG8] grid 128x2 local 16x2 | fused: - | at zero/engine_setup.h:1035 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: xmx_check | - | M load | - -> gemm [-DQTYPE=12 -DACT32 -DNO_SG8] grid 128x2 local 16x2 | fused: - | at zero/engine_setup.h:1035 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: xmx_check | - | M load | - -> gemm [-DQTYPE=12 -DACT32 -DXMX -DTP=8 -DX2D -DX2D_PF -DNO_SG8] grid 128x2 local 16x2 | fused: - | at zero/engine_setup.h:1035 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: xmx_check | - | M load | - -> gemm [-DQTYPE=12 -DNO_SG8] grid 128x2 local 16x2 | fused: - | at zero/engine_setup.h:1035 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: xmx_check | - | M load | - -> gemm [-DQTYPE=12 -DXMX -DTP=8 -DX2D -DX2D_PF -DNO_SG8] grid 128x2 local 16x2 | fused: - | at zero/engine_setup.h:1035 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: xmx_check | - | M load | - -> gemm [-DQTYPE=13 -DACT32 -DNO_SG8] grid 128x2 local 16x2 | fused: - | at zero/engine_setup.h:1035 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: xmx_check | - | M load | - -> gemm [-DQTYPE=13 -DACT32 -DXMX -DTP=8 -DX2D -DX2D_PF -DNO_SG8] grid 128x2 local 16x2 | fused: - | at zero/engine_setup.h:1035 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: xmx_check | - | M load | - -> gemm [-DQTYPE=13 -DNO_SG8] grid 128x2 local 16x2 | fused: - | at zero/engine_setup.h:1035 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: xmx_check | - | M load | - -> gemm [-DQTYPE=13 -DXMX -DTP=8 -DX2D -DX2D_PF -DNO_SG8] grid 128x2 local 16x2 | fused: - | at zero/engine_setup.h:1035 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: xmx_check | - | M load | - -> gemm [-DQTYPE=14 -DACT32 -DNO_SG8] grid 128x2 local 16x2 | fused: - | at zero/engine_setup.h:1035 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: xmx_check | - | M load | - -> gemm [-DQTYPE=14 -DACT32 -DXMX -DTP=8 -DX2D -DX2D_PF -DNO_SG8] grid 128x2 local 16x2 | fused: - | at zero/engine_setup.h:1035 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: xmx_check | - | M load | - -> gemm [-DQTYPE=14 -DNO_SG8] grid 128x2 local 16x2 | fused: - | at zero/engine_setup.h:1035 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: xmx_check | - | M load | - -> gemm [grf256 -DQTYPE=14 -DXMX -DTP=8 -DX2D -DX2D_PF -DNO_SG8] grid 128x2 local 16x2 | fused: - | at zero/engine_setup.h:1035 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: xmx_check | - | M load | - -> gemm [-DACT32 -DMOE_TILES -DQTYPE=100 -DNO_SG8] grid 64x3 local 16x1 | fused: - | at zero/engine_setup.h:1055 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: xmx_check | - | M load | - -> gemm [grf256 -DACT32 -DMOE_TILES -DQTYPE=100 -DXMX -DTP=8 -DNO_SG8] grid 64x3 local 16x1 | fused: - | at zero/engine_setup.h:1055 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+inferzero: kernel gemm spills 768 bytes per thread to memory (build options: -cl-std=CL3.0 -cl-mad-enable -DACT32 -DMOE_TILES -DQTYPE=100 -DXMX -DTP=8 -DNO_SG8): for information, nothing to do
+gemm-plan: xmx_check | - | M load | - -> gemm [-DACT32 -DMOE_TILES -DQTYPE=100 -DXMX -DTP=8 -DNO_SG8] grid 64x3 local 16x1 | fused: - | at zero/engine_setup.h:1055 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: xmx_check | - | M load | - -> gemm [-DACT32 -DMOE_TILES -DQTYPE=101 -DNO_SG8] grid 64x3 local 16x1 | fused: - | at zero/engine_setup.h:1055 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: xmx_check | - | M load | - -> gemm [-DACT32 -DMOE_TILES -DQTYPE=101 -DXMX -DTP=8 -DNO_SG8] grid 64x3 local 16x1 | fused: - | at zero/engine_setup.h:1055 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: xmx_check | - | M load | - -> gemm [-DACT32 -DMOE_TILES -DQTYPE=8 -DNO_SG8] grid 64x3 local 16x1 | fused: - | at zero/engine_setup.h:1082 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+inferzero: kernel gemm spills 4544 bytes per thread to memory (build options: -cl-std=CL3.0 -cl-mad-enable -DACT32 -DMOE_TILES -DQTYPE=8 -DXMX -DTP=8 -DNO_SG8): for information, nothing to do
+gemm-plan: xmx_check | - | M load | - -> gemm [-DACT32 -DMOE_TILES -DQTYPE=8 -DXMX -DTP=8 -DNO_SG8] grid 64x3 local 16x1 | fused: - | at zero/engine_setup.h:1082 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+inferzero: kernel gemm spills 1152 bytes per thread to memory (build options: -cl-std=CL3.0 -cl-mad-enable -DACT32 -DMOE_TILES -DQTYPE=100 -DXMX -DTP=8 -DTILE_RD64 -DNO_SG8): for information, nothing to do
+gemm-plan: xmx_check | - | M load | - -> gemm [-DACT32 -DMOE_TILES -DQTYPE=100 -DXMX -DTP=8 -DTILE_RD64 -DNO_SG8] grid 64x2 local 32x2 | fused: - | at zero/engine_setup.h:1159 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: xmx_check | - | M load | - -> gemm [grf256 -DACT32 -DMOE_TILES -DQTYPE=100 -DXMX -DTP=8 -DTILE_RD64 -DNO_SG8] grid 64x2 local 32x2 | fused: - | at zero/engine_setup.h:1159 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+inferzero: kernel gemm spills 896 bytes per thread to memory (build options: -cl-std=CL3.0 -cl-mad-enable -DACT32 -DMOE_TILES -DQTYPE=100 -DXMX -DTP=8 -DTILE_RD64 -DTILE_FSC -DNO_SG8): for information, nothing to do
+gemm-plan: xmx_check | - | M load | - -> gemm [-DACT32 -DMOE_TILES -DQTYPE=100 -DXMX -DTP=8 -DTILE_RD64 -DTILE_FSC -DNO_SG8] grid 64x2 local 32x2 | fused: - | at zero/engine_setup.h:1159 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: xmx_check | - | M load | - -> gemm [grf256 -DACT32 -DMOE_TILES -DQTYPE=100 -DXMX -DTP=8 -DTILE_RD64 -DTILE_FSC -DNO_SG8] grid 64x2 local 32x2 | fused: - | at zero/engine_setup.h:1159 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: xmx_check | - | M load | - -> gemm [-DACT32 -DMOE_TILES -DQTYPE=101 -DXMX -DTP=8 -DTILE_RD64 -DNO_SG8] grid 64x2 local 32x2 | fused: - | at zero/engine_setup.h:1159 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: xmx_check | - | M load | - -> gemm [grf256 -DACT32 -DMOE_TILES -DQTYPE=101 -DXMX -DTP=8 -DTILE_RD64 -DNO_SG8] grid 64x2 local 32x2 | fused: - | at zero/engine_setup.h:1159 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: xmx_check | - | M load | - -> gemm [-DACT32 -DMOE_TILES -DQTYPE=101 -DXMX -DTP=8 -DTILE_RD64 -DTILE_FSC -DNO_SG8] grid 64x2 local 32x2 | fused: - | at zero/engine_setup.h:1159 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: xmx_check | - | M load | - -> gemm [grf256 -DACT32 -DMOE_TILES -DQTYPE=101 -DXMX -DTP=8 -DTILE_RD64 -DTILE_FSC -DNO_SG8] grid 64x2 local 32x2 | fused: - | at zero/engine_setup.h:1159 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: xmx_check | - | M load | - -> gemm [-DACT32 -DMOE_TILES -DQTYPE=100 -DXMX -DTP=8 -DTILE_2D -DNO_SG8] grid 64x2 local 32x2 | fused: - | at zero/engine_setup.h:1170 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: xmx_check | - | M load | - -> gemm [-DACT32 -DMOE_TILES -DQTYPE=100 -DXMX -DTP=8 -DTILE_FSC -DTILE_2D -DNO_SG8] grid 64x2 local 32x2 | fused: - | at zero/engine_setup.h:1170 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: xmx_check | - | M load | - -> gemm [-DACT32 -DMOE_TILES -DQTYPE=101 -DXMX -DTP=8 -DTILE_2D -DNO_SG8] grid 64x2 local 32x2 | fused: - | at zero/engine_setup.h:1170 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: xmx_check | - | M load | - -> gemm [-DACT32 -DMOE_TILES -DQTYPE=101 -DXMX -DTP=8 -DTILE_FSC -DTILE_2D -DNO_SG8] grid 64x2 local 32x2 | fused: - | at zero/engine_setup.h:1170 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+inferzero: the lean MoE expert tiles on XMX: the same results as today's bit for bit (ARC_MOE_LEAN=0 off)
+inferzero: the lean tile's 2D down: the down projections' lean tile with 2D block reads (form c, the same results bit for bit) in one-pass expert layers
+inferzero: XMX on for the prompt GEMMs (results checked against DP4a), with 2D block loads
+gemm-plan: xmx_check | - | M load | - -> gemm [-DQTYPE=111 -DNO_SG8] grid 128x2 local 16x2 | fused: - | at zero/engine_setup.h:1035 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: xmx_check | - | M load | - -> gemm [-DQTYPE=111 -DXMX -DTP=8 -DX2D -DX2D_PF -DNO_SG8] grid 128x2 local 16x2 | fused: - | at zero/engine_setup.h:1035 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+inferzero: the B60's die (BMG-G21, device 0xE20B): its own prompt tile
+gemm-plan: xw_check | - | M load | - -> gemm [-DQTYPE=111 -DNO_SG8] grid 768x1 local 16x1 | fused: - | at zero/xe2/engine_xw.h:1550 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: xw_check | - | M load | - -> gemm_xw [grf256 -DXW_TM=64 -DXW_NC=2 -DXW_PF=3 -DXW_PFD=1 -DXW_WGX=2 -DX2D -DXW_2D -DXW_2D_C -DNO_SG8] grid 96x1 local 32x1 | fused: - | at zero/xe2/engine_xw.h:598 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 0.574 MB
+gemm-plan: xw_check | - | M load | - -> gemm_xw [grf256 -DXW_TM=64 -DXW_NC=2 -DXW_PF=3 -DXW_PFD=1 -DX2D -DXW_2D -DXW_2D_C -DNO_SG8] grid 96x1 local 16x1 | fused: - | at zero/xe2/engine_xw.h:598 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 0.509 MB
+gemm-plan: xw_check | - | M load | - -> gemm_xw [grf256 -DXW_TM=64 -DXW_NC=2 -DXW_PF=3 -DXW_PFD=1 -DXW_WGX=8 -DX2D -DXW_2D -DXW_2D_C -DNO_SG8] grid 512x1 local 128x1 | fused: - | at zero/xe2/engine_xw.h:598 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 1.575 MB
+inferzero: gemm_xw check: 192x64/split/wgy1(2322 differ) 192x64/add/wgy1(1155 differ) 128x96/split/wgy1(2327 differ) 128x96/split/wgy2(2327 differ) 128x96/add/wgy1(1202 differ) 128x96/add/wgy2(1202 differ) 128x512/split/wgy1(12554 differ) 128x512/split/wgy2(12554 differ) 128x512/add/wgy1(6434 differ) 128x512/add/wgy2(6434 differ)
+gemm-plan: xw_check | - | M load | - -> gemm_xw [grf256 -DXW_TM=64 -DXW_NC=2 -DXW_PF=3 -DXW_PFD=1 -DXW_WGX=2 -DX2D -DXW_2D -DXW_2D_C -DXW_C_RND -DNO_SG8] grid 96x1 local 32x1 | fused: - | at zero/xe2/engine_xw.h:598 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 0.574 MB
+gemm-plan: xw_check | - | M load | - -> gemm_xw [grf256 -DXW_TM=64 -DXW_NC=2 -DXW_PF=3 -DXW_PFD=1 -DX2D -DXW_2D -DXW_2D_C -DXW_C_RND -DNO_SG8] grid 96x1 local 16x1 | fused: - | at zero/xe2/engine_xw.h:598 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 0.509 MB
+gemm-plan: xw_check | - | M load | - -> gemm_xw [grf256 -DXW_TM=64 -DXW_NC=2 -DXW_PF=3 -DXW_PFD=1 -DXW_WGX=8 -DX2D -DXW_2D -DXW_2D_C -DXW_C_RND -DNO_SG8] grid 512x1 local 128x1 | fused: - | at zero/xe2/engine_xw.h:598 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 1.575 MB
+inferzero: ARC_GEMM_XW_2D: C in 2D blocks with the add's product rounded first (XW_C_RND): the same as gemm.cl, used
+inferzero: the H8 GEMMs on XMX with 64 x 32 tiles (gemm_xw, results checked bit for bit)
+inferzero: gemm_xw loads and stores in 2D blocks (ARC_GEMM_XW_2D, =0 off)
+inferzero: gemm_xw prefetches the weights and activations of the chunk 1 ahead (ARC_GEMM_XW_PF=3)
+inferzero: gemm_xw work-groups of up to 8 column sub-groups
+inferzero: the larger dense prompt GEMMs in H8 on 16-lane XMX, chunks of 512+ tokens (ARC_H8_DENSE=0 off)
+gemm-plan: gdnx_check | - | M load | - -> gdn_chunk [grf256 -DFUSE_GATES -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 1024 local 256 | fused: recurrence+gates | at zero/xe2/engine_xe2.h:923 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: gdn_kq | - | M load | - -> gdn_kq [grf256 -DNO_SG8] grid 32 local 16 | fused: - | at zero/xe2/engine_xe2.h:837 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 0.164 MB
+gemm-plan: gdn_abt | - | M load | - -> gdn_abt [grf256 -DNO_SG8] grid 64 local 16 | fused: - | at zero/xe2/engine_xe2.h:840 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 0.200 MB
+gemm-plan: gdn_state | - | M load | - -> gdn_state [grf256 -DNO_SG8] grid 512 local 256 | fused: - | at zero/xe2/engine_xe2.h:843 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 0.526 MB
+inferzero: DeltaNet with its products made ahead (ARC_GDN_AHEAD), pieces of 2048 tokens: checked against gdn_chunk
+inferzero: HC mixer matrices: 82 as Q8_0, 80 as Q8 with Q6_K's scales, 0 as Q4_K's steps, 0 as BF16, 0 as f32 (the exact forms by default; ARC_HC_Q8EXACT=0 would load f32)
+inferzero: memory limit 10.58 GiB (GPU share 11.08 - 0.5 for the driver), model + buffers 4.24 GiB; Windows budget 11.08 GiB, in use 2.49 GiB ("Intel(R) Arc(TM) B580 Graphics"): the cache at most 6.34 GiB
+inferzero: the RAM tier lowered from 10.6 to 10.5 GiB: the experts the GPU's cache does not hold (9.9 GiB) and room to pack them
+inferzero: experts in the RAM tier read in place on their first use (ARC_XHOST=2): the tier holds every expert the GPU's cache does not; ARC_XHOST=0 turns it off
+inferzero: expert file 16.2 GiB, GPU cache + RAM tier 16.9 GiB, free RAM 20.0 GiB: reads unbuffered (ARC_XBUF=1: on)
+inferzero: RAM tier filled from the SSD: 10.64 GB in 1.8 s, 6245 of the 6245 experts the GPU's cache does not hold (ARC_XTIER_FILL=0: off)
+inferzero: cache filled from the SSD: 6.81 GB in 1.5 s
+inferzero: expert cache 6.34 GiB (39 % of 16.25 GiB experts, 3995 slots), staging 208 MiB in host memory, file ~\.inferzero\zero\models\Qwen4-35B-A3B-UD-IQ4_XS\Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002-09d8711a.experts
+gemm-plan: xcache_place | - | M load | - -> rd_block [] grid 81920 local 256 | fused: - | at zero/engine_stream.h:725 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+loaded: 40 layers, n_embd 2048, vocab 248320 | GPU buffers 10.34 GiB | W8 just-in-time | chunk 4096 | ctx 544 | load 6305 ms
+model words: moe qsa flashnext mtp
+inferzero: PLE table not warmed: 12.1 GiB of RAM free after the load less 0.6 planned (the RAM tier's part not filled yet 0.6, prompt checkpoints 0.0), 14.7 needed (the table and 4 for the system); its rows are read from the SSD as they are needed (ARC_PLE_WARM=1 warms it anyway)
+gemm-plan: hc_streams | - | M chunk | - -> hc_streams [-DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 16x64 local 16x1 | fused: - | at zero/engine_flashnext.h:532 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 2.621 MB
+gemm-plan: hc_norm | - | M chunk | - -> hc_norm_quant [-DHN_RINV -DHN_VEC -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 256x64 local 256x1 | fused: - | at zero/engine_flashnext.h:376 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 5.423 MB
+gemm-plan: decode_w8 | Q8_0 | M chunk | w8 jit -> decode_w8_sb [-DQT=8 -DW8_UNROLL -DNO_SG8] grid 272x32 local 16x1 | fused: - | at zero/engine.h:2237 from zero/engine_flashnext.h:436 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 4.874 MB
+gemm-plan: hc_down | Q8_0 | M chunk | w8 jit -> gemm [-DQTYPE=8 -DXMX -DTP=8 -DX2D -DX2D_PF -DNO_SG8] grid 272x4 local 16x4 | fused: - | at zero/gemm/strategies/tile.h:128 from zero/engine_flashnext.h:436 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 3.166 MB
+gemm-plan: hc_lo | - | M chunk | - -> hc_lo_quant [-DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 16x64 local 16x1 | fused: - | at zero/engine_flashnext.h:462 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: hc_upmix | - | M chunk | - -> hc_upmix [-DHX_TM=16 -DHX_XMX -DHX_2D -DHX_Q8S -DHX_CHAIN -DHX_RES -DNO_SG8] grid 2048x4 local 16x4 | fused: - | at zero/gemm/strategies/mixer.h:128 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 5.276 MB
+gemm-plan: hc_mix | - | M chunk | - -> hc_gate_mean_quant [-DHC_MEAN -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 256x64 local 256x1 | fused: - | at zero/engine_flashnext.h:411 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: hc_up | - | M chunk | - -> hc_gemm_q8s [-DHCF_ROWS=16 -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 8192x4 local 256x1 | fused: - | at zero/engine_flashnext.h:475 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: hc_mix | - | M chunk | - -> hc_gate_mean_quant [-DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 256x64 local 256x1 | fused: - | at zero/engine_flashnext.h:411 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+inferzero: HC mixers' up projection and mean in one launch (ARC_HC_UPMIX, 16 tokens, XMX, Q8S rows, from the streams, 2D reads): the separate launches' results bit for bit
+gemm-plan: decode_w8 | Q5_K | M chunk | w8 jit -> decode_w8_sb [-DQT=13 -DW8_MINS -DW8_UNROLL -DNO_SG8] grid 8192x8 local 256x1 | fused: - | at zero/engine.h:2237 from zero/engine_qwen.h:78 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 30.933 MB
+gemm-plan: gemm_qkv | Q5_K | M chunk | w8 jit -> gemm [-DQTYPE=103 -DACT32 -DXMX -DTP=8 -DX2D -DX2D_PF -DNO_SG8] grid 8192x4 local 16x4 | fused: - | at zero/gemm/strategies/tile.h:128 from zero/engine_qwen.h:78 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 21.643 MB
+gemm-plan: decode_w8 | Q5_K | M chunk | w8 jit -> decode_w8_sb [-DQT=13 -DW8_MINS -DW8_UNROLL -DNO_SG8] grid 4096x8 local 256x1 | fused: - | at zero/engine.h:2237 from zero/engine_qwen.h:121 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 15.466 MB
+gemm-plan: gemm_z | Q5_K | M chunk | w8 jit -> gemm [-DQTYPE=103 -DACT32 -DXMX -DTP=8 -DX2D -DX2D_PF -DNO_SG8] grid 4096x4 local 16x4 | fused: - | at zero/gemm/strategies/tile.h:128 from zero/engine_qwen.h:121 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 10.895 MB
+gemm-plan: gemm_f32_check | - | M chunk | - -> gemv_bf16 [-DRT=4 -DTT=4 -DW_F32 -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 176x19 local 16x1 | fused: - | at zero/gemm/strategies/f32.h:80 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: gemm_f32_check | - | M chunk | - -> gemm_f32_x [-DLN=16 -DTM=16 -DW_F32 -DNO_SG8] grid 48x5 local 16x1 | fused: - | at zero/gemm/strategies/f32.h:129 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 0.250 MB
+gemm-plan: gemm_f32_check | - | M chunk | - -> gemv_bf16 [-DRT=4 -DTT=4 -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 176x19 local 16x1 | fused: - | at zero/gemm/strategies/f32.h:80 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: gemm_f32_check | - | M chunk | - -> gemm_f32_x [-DLN=16 -DTM=16 -DNO_SG8] grid 48x5 local 16x1 | fused: - | at zero/gemm/strategies/f32.h:129 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 0.208 MB
+inferzero: the prompt's f32 products on XMX (gemm_f32_x, 16 lanes): within 1.5e-05 of a row's size of gemv_bf16
+gemm-plan: gemm_ab | - | M chunk | - -> gemm_f32_x [-DLN=16 -DTM=16 -DW_F32 -DNO_SG8] grid 64x4 local 16x1 | fused: - | at zero/gemm/strategies/f32.h:129 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 1.065 MB
+gemm-plan: gdn_conv | - | M chunk | - -> gdn_conv [-DCT=1 -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 1024x64 local 64x1 | fused: - | at zero/engine_qwen.h:157 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: conv_state_update | - | M chunk | - -> conv_state_update [-DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 8192 local 256 | fused: - | at zero/engine_qwen.h:179 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: gdn_recur | - | M chunk | - -> gdn_recur [grf256 -DGQ=4 -DGDN_L1PF=2 -DFUSE_GATES -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 4096 local 64 | fused: recurrence+gates | at zero/engine_qwen.h:227 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 7.356 MB
+gemm-plan: gated_norm_quant | - | M chunk | - -> gated_norm_quant [-DGATE_SIGMOID -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 256x64 local 256x1 | fused: gated norm+quant | at zero/engine_qwen.h:249 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: decode_w8 | Q8_0 | M chunk | w8 jit -> decode_w8_vb [-DQT=8 -DNO_SG8] grid 2048x16 local 256x1 | fused: - | at zero/engine.h:2237 from zero/mgpu/engine_tp_shard.h:648 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 18.350 MB
+gemm-plan: gemm_ssm_out | Q8_0 | M chunk | w8 jit -> gemm [-DQTYPE=8 -DACT32 -DXMX -DTP=8 -DX2D -DX2D_PF -DNO_SG8] grid 2048x4 local 16x4 | fused: - | at zero/gemm/strategies/tile.h:128 from zero/mgpu/engine_tp_shard.h:648 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 10.256 MB
+gemm-plan: hc_cnorm | - | M chunk | - -> hc_norm_quant [-DHN_ADD -DHN_RINV -DHN_NOXN -DHN_VEC -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 256x64 local 256x1 | fused: - | at zero/engine_flashnext.h:376 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 5.947 MB
+gemm-plan: gemm_router | - | M chunk | - -> gemm_f32_x [-DLN=16 -DTM=16 -DW_F32 -DNO_SG8] grid 272x4 local 16x1 | fused: - | at zero/gemm/strategies/f32.h:129 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 2.822 MB
+gemm-plan: decode_w8 | Q8_0 | M chunk | w8 jit -> decode_w8_vb [-DQT=8 -DNO_SG8] grid 512x8 local 256x1 | fused: - | at zero/engine.h:2237 from zero/engine_moe.h:130 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 2.294 MB
+gemm-plan: gemm_gate_sh | Q8_0 | M chunk | w8 jit -> gemm [-DQTYPE=8 -DACT32 -DXMX -DTP=8 -DX2D -DX2D_PF -DNO_SG8] grid 512x4 local 16x4 | fused: - | at zero/gemm/strategies/tile.h:128 from zero/engine_moe.h:130 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 1.458 MB
+gemm-plan: decode_w8 | Q8_0 | M chunk | w8 jit -> decode_w8_vb [-DQT=8 -DNO_SG8] grid 512x8 local 256x1 | fused: - | at zero/engine.h:2237 from zero/engine_moe.h:131 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 2.294 MB
+gemm-plan: gemm_up_sh | Q8_0 | M chunk | w8 jit -> gemm [-DQTYPE=8 -DACT32 -DXMX -DTP=8 -DX2D -DX2D_PF -DNO_SG8] grid 512x4 local 16x4 | fused: - | at zero/gemm/strategies/tile.h:128 from zero/engine_moe.h:131 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 1.458 MB
+inferzero: MoE plan: qin 0 wave 0 slab 0 slab_gu 16 slab_dn 4 slab_min 96
+gemm-plan: moe_route | - | M chunk | - -> moe_route [grf256 -DNE=256 -DNU=8 -DTM=16 -DNO_SG8] grid 16x64 local 16x1 | fused: - | at zero/engine_moe.h:177 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: moe_scan | - | M chunk | - -> moe_scan [grf256 -DNE=256 -DNU=8 -DTM=16 -DNO_SG8] grid 256 local 256 | fused: - | at zero/engine_moe.h:187 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: moe_scatter | - | M chunk | - -> moe_scatter [grf256 -DNE=256 -DNU=8 -DTM=16 -DNO_SG8] grid 512 local 256 | fused: - | at zero/engine_moe.h:195 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: moe_gateup | IQ4_XS | M chunk | - -> moe_rg [grf256 -DMOE_RG -DQT=23 -DXCACHE -DRG_Q2A=33554432 -DRG_Q2S=1048576 -DNO_SG8] grid 512x288 local 16x1 | fused: decode+expert gemm | at zero/gemm/strategies/expert.h:1015 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: moe_gateup | IQ4_XS | M chunk | - -> moe_rg [grf256 -DMOE_RG -DQT=23 -DXCACHE -DRG_Q2A=33554432 -DRG_Q2S=1048576 -DRG_XMX -DNO_SG8] grid 512x288 local 16x1 | fused: decode+expert gemm | at zero/gemm/strategies/expert.h:1015 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+inferzero: expert GEMMs of prompt chunks on XMX from the raw rows (ARC_MOE_RG_XMX=1)
+inferzero: moe_rg on XMX for IQ4_XS experts: the same results as DP4a bit for bit
+gemm-plan: moe_quant | - | M chunk | - -> moe_quant [grf256 -DNE=256 -DNU=8 -DTM=16 -DQ2M=16777216 -DQ2MS=524288 -DNO_SG8] grid 32x512 local 16x1 | fused: - | at zero/engine_moe.h:277 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: swiglu_quant | - | M chunk | - -> swiglu_quant [-DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 256x64 local 256x1 | fused: swiglu+quant | at zero/engine_moe.h:542 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: decode_w8 | Q8_0 | M chunk | w8 jit -> decode_w8_sl [-DQT=8 -DSL_NSB=2 -DNO_SG8] grid 4096 local 32 | fused: - | at zero/engine.h:2226 from zero/engine_moe.h:563 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 2.294 MB
+gemm-plan: gemm_down_sh | Q8_0 | M chunk | w8 jit -> gemm [-DQTYPE=8 -DACT32 -DXMX -DTP=8 -DX2D -DX2D_PF -DNO_SG8] grid 2048x4 local 16x4 | fused: - | at zero/gemm/strategies/tile.h:128 from zero/engine_moe.h:563 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 1.741 MB
+gemm-plan: moe_down | Q4_K | M chunk | - -> moe_rg [grf256 -DMOE_RG -DQT=12 -DXCACHE -DNO_SG8] grid 2048x288 local 16x1 | fused: decode+expert gemm | at zero/gemm/strategies/expert.h:1015 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: moe_down | Q4_K | M chunk | - -> moe_rg [grf256 -DMOE_RG -DQT=12 -DXCACHE -DRG_XMX -DNO_SG8] grid 2048x288 local 16x1 | fused: decode+expert gemm | at zero/gemm/strategies/expert.h:1015 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+inferzero: moe_rg on XMX for Q4_K experts: the same results as DP4a bit for bit
+gemm-plan: moe_combine | - | M chunk | - -> moe_combine [grf256 -DNE=256 -DNU=8 -DTM=16 -DNO_SG8] grid 2048x64 local 256x1 | fused: - | at zero/engine_moe.h:598 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: hc_combine | - | M chunk | - -> hc_combine [-DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 8192x64 local auto 1024x1 | fused: - | at zero/engine_flashnext.h:577 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: ple_gemv | - | M chunk | - -> gemm_f32_x [-DLN=16 -DTM=16 -DNO_SG8] grid 8192x4 local 16x1 | fused: - | at zero/gemm/strategies/f32.h:129 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 36.176 MB
+gemm-plan: ple | - | M chunk | - -> ple_gate [-DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 256x64 local 256x1 | fused: - | at zero/engine_flashnext.h:842 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: ple | - | M chunk | - -> ple_conv_add [-DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 8192x64 local auto 1024x1 | fused: - | at zero/engine_flashnext.h:867 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: ple | - | M chunk | - -> ple_hist_update [-DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 8192 local auto 1024x1 | fused: - | at zero/engine_flashnext.h:874 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: hc_norm | - | M chunk | - -> hc_norm_quant [-DHN_RINV -DHN_NOXN -DHN_VEC -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 256x64 local 256x1 | fused: - | at zero/engine_flashnext.h:376 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 3.326 MB
+gemm-plan: decode_w8 | Q8_0 | M chunk | w8 jit -> decode_w8_vb [-DQT=8 -DNO_SG8] grid 8192x8 local 256x1 | fused: - | at zero/engine.h:2237 from zero/engine_qwen.h:815 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 36.700 MB
+gemm-plan: gemm_q | Q8_0 | M chunk | w8 jit -> gemm [-DQTYPE=8 -DACT32 -DXMX -DTP=8 -DX2D -DX2D_PF -DNO_SG8] grid 8192x4 local 16x4 | fused: - | at zero/gemm/strategies/tile.h:128 from zero/engine_qwen.h:815 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 21.119 MB
+gemm-plan: decode_w8 | Q8_0 | M chunk | w8 jit -> decode_w8_vb [-DQT=8 -DNO_SG8] grid 512x8 local 256x1 | fused: - | at zero/engine.h:2237 from zero/engine_qwen.h:816 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 2.294 MB
+gemm-plan: gemm_k | Q8_0 | M chunk | w8 jit -> gemm [-DQTYPE=8 -DACT32 -DXMX -DTP=8 -DX2D -DX2D_PF -DNO_SG8] grid 512x4 local 16x4 | fused: - | at zero/gemm/strategies/tile.h:128 from zero/engine_qwen.h:816 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 1.458 MB
+gemm-plan: decode_w8 | Q8_0 | M chunk | w8 jit -> decode_w8_vb [-DQT=8 -DNO_SG8] grid 512x8 local 256x1 | fused: - | at zero/engine.h:2237 from zero/engine_qwen.h:817 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 2.294 MB
+gemm-plan: gemm_v | Q8_0 | M chunk | w8 jit -> gemm [-DQTYPE=8 -DACT32 -DXMX -DTP=8 -DX2D -DX2D_PF -DNO_SG8] grid 512x4 local 16x4 | fused: - | at zero/gemm/strategies/tile.h:128 from zero/engine_qwen.h:817 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 1.458 MB
+gemm-plan: rope_table | - | M chunk | - -> rope_table_q [-DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 32x64 local auto 32x32 | fused: - | at zero/engine_qwen.h:780 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: attn_prep | - | M chunk | - -> attn_prep [-DSB=4 -DKV8_RING=1024 -DROPE_TAB -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 288x64 local 16x1 | fused: q/k norm+rope+kv store | at zero/engine_qwen.h:861 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: decode_w8 | Q8_0 | M chunk | w8 jit -> decode_w8_vb [-DQT=8 -DNO_SG8] grid 640x8 local 128x1 | fused: - | at zero/engine.h:2237 from zero/engine_qwen.h:261 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 2.867 MB
+gemm-plan: qsa_ix | Q8_0 | M chunk | w8 jit -> gemm [-DQTYPE=8 -DACT32 -DXMX -DTP=8 -DX2D -DX2D_PF -DNO_SG8] grid 640x4 local 16x4 | fused: - | at zero/gemm/strategies/tile.h:128 from zero/engine_qwen.h:261 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 1.786 MB
+gemm-plan: qsa | - | M chunk | - -> qsa_pool [-DQR=4 -DQH=4 -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 256 local 16 | fused: - | at zero/engine_qwen.h:349 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: qsa | - | M chunk | - -> qsa_tail [-DQR=4 -DQH=4 -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 128 local 128 | fused: - | at zero/engine_qwen.h:361 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-layer plan: attention | hpg 8 hd 256 | T 9-255 -> attn_q8 (DP4a) | hs 4 nsp 2 tpw 16 (work-group 512) k4 0 | entry: ops_attn.cl attn_q8 (DP4a; -DQSA with sparse masks)
+gemm-plan: attention | - | M chunk | - -> attn_q8 [grf256 -DHPG=8 -DHS=2 -DTPW=8 -DSB=4 -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 4096x2 local 512x1 | fused: - | at zero/engine_qwen.h:926 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 1.384 MB
+gemm-plan: attn_gate_quant | - | M chunk | - -> attn_gate_quant [-DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 256x64 local 256x1 | fused: attn gate+quant | at zero/engine_qwen.h:953 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: gemm_o | Q8_0 | M chunk | w8 jit -> gemm [-DQTYPE=8 -DACT32 -DXMX -DTP=8 -DX2D -DX2D_PF -DNO_SG8] grid 2048x4 local 16x4 | fused: - | at zero/gemm/strategies/tile.h:128 from zero/mgpu/engine_tp_shard.h:648 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 10.256 MB
+gemm-plan: hc_down1 | - | M 1 | - -> hc_down1 [-DHC_SHAPE -DHC_SE=2048 -DHC_SHC=4 -DHC_SN=256 -DHC_SKP=256 -DHC_SLR=256 -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 4096x8 local 256x1 | fused: - | at zero/engine_flashnext.h:297 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 2.302 MB
+gemm-plan: hc_up1 | - | M 1 | - -> hc_up1 [-DHC_UPN=4 -DHC_SHAPE -DHC_SE=2048 -DHC_SHC=4 -DHC_SN=256 -DHC_SKP=256 -DHC_SLR=256 -DHC_UPQ -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 32768 local 512 | fused: - | at zero/engine_flashnext.h:308 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 2.351 MB
+gemm-plan: lm_head | Q6_K | M 1 | raw -> gemv_v [-DQT=14 -DGROWS=2 -DQ2F -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 1986560 local 256 | fused: two int8 passes in one read | at zero/gemm/strategies/gemv.h:769 from zero/engine.h:3002 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 419.169 MB
+gemm-plan: hc_down1 | - | M 2-8 | - -> hc_down1 [-DHC_RT=2 -DHC_SHAPE -DHC_SE=2048 -DHC_SHC=4 -DHC_SN=272 -DHC_SKP=256 -DHC_SLR=256 -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 4352x8 local 256x1 | fused: - | at zero/engine_flashnext.h:297 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 2.483 MB
+gemm-plan: hc_up1 | - | M 2-8 | - -> hc_up1 [-DHC_RT=2 -DHC_Q8S -DHC_SKPC=256 -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 32768 local 256 | fused: - | at zero/engine_flashnext.h:308 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 2.754 MB
+gemm-plan: quant | - | M 2-8 | - -> swiglu_quant [-DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 256x16 local 256x1 | fused: swiglu+quant | at zero/engine.h:2745 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: gemm_qkvz | Q5_K | M 2-8 | raw -> gemv_mt [-DQT=13 -DGROWS=5 -DTB=2 -DMT_SPLIT -DNO_SG8] grid 39424 local 256 | fused: qkv+z | at zero/gemm/strategies/gemv.h:828 from zero/engine_qwen.h:115 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 17.404 MB
+gemm-plan: gemm_ab | - | M 2-8 | - -> gemv_bf16 [-DRT=1 -DTT=1 -DW_F32 -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 1024x2 local 16x1 | fused: - | at zero/gemm/strategies/f32.h:80 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: gdn_conv | - | M 2-8 | - -> gdn_conv [-DCT=1 -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 1024x2 local 64x1 | fused: - | at zero/engine_qwen.h:157 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: conv_state_update | - | M 2-8 | - -> conv_state_update [-DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 8192 local 256 | fused: - | at zero/engine_qwen.h:179 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: gdn_recur | - | M 2-8 | - -> gdn_recur [grf256 -DGQ=4 -DGDN_L1PF=2 -DFUSE_GATES -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 4096 local 64 | fused: recurrence+gates | at zero/engine_qwen.h:227 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 4.293 MB
+gemm-plan: gated_norm_quant | - | M 2-8 | - -> gated_norm_quant [-DGATE_SIGMOID -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 256x2 local 16x1 | fused: gated norm+quant | at zero/engine_qwen.h:248 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: gemm_ssm_out | Q8_0 | M 2-8 | raw -> gemv_mt [-DQT=8 -DGROWS=4 -DTB=2 -DNO_SG8] grid 8192 local 256 | fused: - | at zero/gemm/strategies/gemv.h:828 from zero/mgpu/engine_tp_shard.h:648 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 8.938 MB
+gemm-plan: hc_combine_rms | - | M 2-8 | - -> hc_combine_rms [-DHC_CRE=2048 -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 256x4x2 local 256x1x1 | fused: - | at zero/engine_flashnext.h:568 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 0.147 MB
+gemm-plan: hc_down1 | - | M 2-8 | - -> hc_down1 [-DHC_RT=2 -DHC_RINV -DHC_SHAPE -DHC_SE=2048 -DHC_SHC=4 -DHC_SN=272 -DHC_SKP=256 -DHC_SLR=256 -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 4352x8 local 256x1 | fused: - | at zero/engine_flashnext.h:297 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 2.483 MB
+gemm-plan: gemm_router | - | M 2-8 | - -> gemv_bf16 [-DRT=1 -DTT=1 -DW_F32 -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 4352x2 local 16x1 | fused: - | at zero/gemm/strategies/f32.h:80 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: gemm_gu_sh | Q8_0 | M 2-8 | raw -> gemv_mt [-DQT=8 -DGROWS=1 -DTB=2 -DNO_SG8] grid 16384 local 256 | fused: shared gate+up | at zero/gemm/strategies/gemv.h:828 from zero/engine_moe.h:121 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 2.241 MB
+gemm-plan: moe_route | - | M 2-8 | - -> moe_route [grf256 -DNE=256 -DNU=8 -DTM=4 -DNO_SG8] grid 16x2 local 16x1 | fused: - | at zero/engine_moe.h:177 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: moe_scan | - | M 2-8 | - -> moe_scan [grf256 -DNE=256 -DNU=8 -DTM=4 -DNO_SG8] grid 256 local 256 | fused: - | at zero/engine_moe.h:187 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: moe_scatter | - | M 2-8 | - -> moe_scatter [grf256 -DNE=256 -DNU=8 -DTM=4 -DNO_SG8] grid 256 local 256 | fused: - | at zero/engine_moe.h:195 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: moe_gateup | IQ4_XS | M 2-8 | - -> moe_gateup_q [grf256 -DMOE_Q -DQT=23 -DGROWS=1 -DTM=4 -DXCACHE -DQ2F -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DQ2M=16777216 -DQ2MS=524288 -DNO_SG8] grid 8192x16 local 256x1 | fused: two int8 passes in one read | at zero/gemm/strategies/expert.h:709 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: moe_quant | - | M 2-8 | - -> moe_quant [grf256 -DNE=256 -DNU=8 -DTM=4 -DQ2M=16777216 -DQ2MS=524288 -DNO_SG8] grid 32x16 local 16x1 | fused: - | at zero/engine_moe.h:277 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: swiglu_quant | - | M 2-8 | - -> swiglu_quant [-DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 32x2 local 16x1 | fused: swiglu+quant | at zero/engine_moe.h:541 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: gemm_down_sh | Q8_0 | M 2-8 | raw -> gemv_mt [-DQT=8 -DGROWS=4 -DTB=2 -DNO_SG8] grid 8192 local 256 | fused: - | at zero/gemm/strategies/gemv.h:828 from zero/engine_moe.h:563 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 1.132 MB
+gemm-plan: moe_down | Q4_K | M 2-8 | - -> moe_down_q [grf256 -DMOE_Q -DQT=12 -DGROWS=4 -DTM=4 -DXCACHE -DQ2F -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DQ2M=16777216 -DQ2MS=524288 -DNO_SG8] grid 8192x16 local 256x1 | fused: two int8 passes in one read | at zero/gemm/strategies/expert.h:743 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: moe_combine | - | M 2-8 | - -> moe_combine [grf256 -DNE=256 -DNU=8 -DTM=4 -DNO_SG8] grid 2048x2 local 256x1 | fused: - | at zero/engine_moe.h:598 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: ple_gemv | - | M 2-8 | - -> gemv_bf16 [-DRT=1 -DTT=1 -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 131072x2 local 16x1 | fused: - | at zero/gemm/strategies/f32.h:80 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: ple | - | M 2-8 | - -> ple_gate [-DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 256x2 local 256x1 | fused: - | at zero/engine_flashnext.h:842 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: ple | - | M 2-8 | - -> ple_conv_add [-DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 8192x2 local auto 1024x1 | fused: - | at zero/engine_flashnext.h:867 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: ple | - | M 2-8 | - -> ple_hist_update [-DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 8192 local auto 1024x1 | fused: - | at zero/engine_flashnext.h:874 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: gemm_q | Q8_0 | M 2-8 | raw -> gemv_mt [-DQT=8 -DGROWS=4 -DTB=2 -DNO_SG8] grid 32768 local 256 | fused: - | at zero/gemm/strategies/gemv.h:828 from zero/engine_qwen.h:815 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 17.896 MB
+gemm-plan: gemm_k | Q8_0 | M 2-8 | raw -> gemv_mt [-DQT=8 -DGROWS=1 -DTB=2 -DNO_SG8] grid 8192 local 256 | fused: - | at zero/gemm/strategies/gemv.h:828 from zero/engine_qwen.h:816 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 1.123 MB
+gemm-plan: gemm_v | Q8_0 | M 2-8 | raw -> gemv_mt [-DQT=8 -DGROWS=1 -DTB=2 -DNO_SG8] grid 8192 local 256 | fused: - | at zero/gemm/strategies/gemv.h:828 from zero/engine_qwen.h:817 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 1.123 MB
+gemm-plan: rope_table | - | M 2-8 | - -> rope_table_q [-DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 32x2 local auto 32x2 | fused: - | at zero/engine_qwen.h:780 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: attn_prep | - | M 2-8 | - -> attn_prep [-DSB=4 -DKV8_RING=1024 -DROPE_TAB -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 288x2 local 16x1 | fused: q/k norm+rope+kv store | at zero/engine_qwen.h:861 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: qsa_ix | Q8_0 | M 2-8 | raw -> gemv_mt [-DQT=8 -DGROWS=1 -DTB=2 -DNO_SG8] grid 10240 local 256 | fused: - | at zero/gemm/strategies/gemv.h:828 from zero/engine_qwen.h:261 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 1.402 MB
+gemm-plan: qsa | - | M 2-8 | - -> qsa_tail [-DQR=4 -DQH=4 -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 128 local 128 | fused: - | at zero/engine_qwen.h:361 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-layer plan: attention | hpg 8 hd 256 | T 2-8 -> attn_dec (up to 8 rows) | split sg 512 smax 256 grf 256 kw8 0 | dsplit by the rules from 8 q heads, len 256, else from position -1 | entry: ops_attn.cl attn_decode, attn_split, attn_dsplit, attn_combine (9-16 rows: Qwen4's KV8 ring)
+gemm-plan: attention | - | M 2-8 | - -> attn_dsplit [grf256 -DHD=256 -DHPG=8 -DHS=2 -DTPW=1 -DSB=4 -DHG=4 -DNSUB=4 -DTR=1 -DROWVMT -DKV8_RING=1024 -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 128x2 local 128x1 | fused: - | at zero/engine.h:2860 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 0.057 MB
+gemm-plan: attn_combine | - | M 2-8 | - -> attn_combine [-DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 4096 local 64 | fused: - | at zero/engine.h:2866 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 0.033 MB
+gemm-plan: attn_gate_quant | - | M 2-8 | - -> attn_gate_quant [-DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 256x2 local 16x1 | fused: attn gate+quant | at zero/engine_qwen.h:952 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: gemm_o | Q8_0 | M 2-8 | raw -> gemv_mt [-DQT=8 -DGROWS=4 -DTB=2 -DNO_SG8] grid 8192 local 256 | fused: - | at zero/gemm/strategies/gemv.h:828 from zero/mgpu/engine_tp_shard.h:648 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 8.938 MB
+gemm-plan: hc_down1 | - | M 2-8 | - -> hc_down1 [-DHC_RT=3 -DHC_SHAPE -DHC_SE=2048 -DHC_SHC=4 -DHC_SN=272 -DHC_SKP=256 -DHC_SLR=256 -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 4352x8 local 256x1 | fused: - | at zero/engine_flashnext.h:297 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 2.525 MB
+gemm-plan: hc_up1 | - | M 2-8 | - -> hc_up1 [-DHC_RT=3 -DHC_Q8S -DHC_SKPC=256 -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 32768 local 256 | fused: - | at zero/engine_flashnext.h:308 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 2.803 MB
+gemm-plan: gemm_qkvz | Q5_K | M 2-8 | raw -> gemv_mt [grf256 -DQT=13 -DGROWS=5 -DTB=3 -DMT_SPLIT -DNO_SG8] grid 39424 local 256 | fused: qkv+z | at zero/gemm/strategies/gemv.h:828 from zero/engine_qwen.h:115 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 17.456 MB
+gemm-plan: gemm_ssm_out | Q8_0 | M 2-8 | raw -> gemv_mt [-DQT=8 -DGROWS=4 -DTB=3 -DNO_SG8] grid 8192 local 256 | fused: - | at zero/gemm/strategies/gemv.h:828 from zero/mgpu/engine_tp_shard.h:648 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 8.951 MB
+gemm-plan: hc_down1 | - | M 2-8 | - -> hc_down1 [-DHC_RT=3 -DHC_RINV -DHC_SHAPE -DHC_SE=2048 -DHC_SHC=4 -DHC_SN=272 -DHC_SKP=256 -DHC_SLR=256 -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 4352x8 local 256x1 | fused: - | at zero/engine_flashnext.h:297 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 2.525 MB
+gemm-plan: gemm_gu_sh | Q8_0 | M 2-8 | raw -> gemv_mt [-DQT=8 -DGROWS=1 -DTB=3 -DNO_SG8] grid 16384 local 256 | fused: shared gate+up | at zero/gemm/strategies/gemv.h:828 from zero/engine_moe.h:121 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 2.247 MB
+inferzero: expert copies on a copy engine (queue group 1, queue 0)
+gemm-plan: gemm_down_sh | Q8_0 | M 2-8 | raw -> gemv_mt [-DQT=8 -DGROWS=4 -DTB=3 -DNO_SG8] grid 8192 local 256 | fused: - | at zero/gemm/strategies/gemv.h:828 from zero/engine_moe.h:563 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 1.140 MB
+gemm-plan: gemm_q | Q8_0 | M 2-8 | raw -> gemv_mt [-DQT=8 -DGROWS=4 -DTB=3 -DNO_SG8] grid 32768 local 256 | fused: - | at zero/gemm/strategies/gemv.h:828 from zero/engine_qwen.h:815 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 17.931 MB
+gemm-plan: gemm_k | Q8_0 | M 2-8 | raw -> gemv_mt [-DQT=8 -DGROWS=1 -DTB=3 -DNO_SG8] grid 8192 local 256 | fused: - | at zero/gemm/strategies/gemv.h:828 from zero/engine_qwen.h:816 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 1.127 MB
+gemm-plan: gemm_v | Q8_0 | M 2-8 | raw -> gemv_mt [-DQT=8 -DGROWS=1 -DTB=3 -DNO_SG8] grid 8192 local 256 | fused: - | at zero/gemm/strategies/gemv.h:828 from zero/engine_qwen.h:817 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 1.127 MB
+gemm-plan: qsa_ix | Q8_0 | M 2-8 | raw -> gemv_mt [-DQT=8 -DGROWS=1 -DTB=3 -DNO_SG8] grid 10240 local 256 | fused: - | at zero/gemm/strategies/gemv.h:828 from zero/engine_qwen.h:261 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 1.407 MB
+gemm-plan: qsa | - | M 2-8 | - -> qsa_pool [-DQR=4 -DQH=4 -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 16 local 16 | fused: - | at zero/engine_qwen.h:349 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: gemm_o | Q8_0 | M 2-8 | raw -> gemv_mt [-DQT=8 -DGROWS=4 -DTB=3 -DNO_SG8] grid 8192 local 256 | fused: - | at zero/gemm/strategies/gemv.h:828 from zero/mgpu/engine_tp_shard.h:648 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 8.951 MB
+gemm-plan: hc_down1 | - | M 2-8 | - -> hc_down1 [-DHC_RT=4 -DHC_SHAPE -DHC_SE=2048 -DHC_SHC=4 -DHC_SN=272 -DHC_SKP=256 -DHC_SLR=256 -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 4352x8 local 256x1 | fused: - | at zero/engine_flashnext.h:297 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 2.566 MB
+gemm-plan: hc_up1 | - | M 2-8 | - -> hc_up1 [-DHC_RT=4 -DHC_Q8S -DHC_SKPC=256 -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 32768 local 256 | fused: - | at zero/engine_flashnext.h:308 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 2.853 MB
+gemm-plan: gemm_qkvz | Q5_K | M 2-8 | raw -> gemv_mt [grf256 -DQT=13 -DGROWS=5 -DTB=4 -DMT_SPLIT -DNO_SG8] grid 39424 local 256 | fused: qkv+z | at zero/gemm/strategies/gemv.h:828 from zero/engine_qwen.h:115 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 17.507 MB
+gemm-plan: gemm_ssm_out | Q8_0 | M 2-8 | raw -> gemv_mt [grf256 -DQT=8 -DGROWS=4 -DTB=4 -DNO_SG8] grid 8192 local 256 | fused: - | at zero/gemm/strategies/gemv.h:828 from zero/mgpu/engine_tp_shard.h:648 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 8.964 MB
+gemm-plan: hc_down1 | - | M 2-8 | - -> hc_down1 [-DHC_RT=4 -DHC_RINV -DHC_SHAPE -DHC_SE=2048 -DHC_SHC=4 -DHC_SN=272 -DHC_SKP=256 -DHC_SLR=256 -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 4352x8 local 256x1 | fused: - | at zero/engine_flashnext.h:297 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 2.566 MB
+gemm-plan: gemm_gu_sh | Q8_0 | M 2-8 | raw -> gemv_mt [-DQT=8 -DGROWS=1 -DTB=4 -DNO_SG8] grid 16384 local 256 | fused: shared gate+up | at zero/gemm/strategies/gemv.h:828 from zero/engine_moe.h:121 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 2.254 MB
+gemm-plan: gemm_down_sh | Q8_0 | M 2-8 | raw -> gemv_mt [grf256 -DQT=8 -DGROWS=4 -DTB=4 -DNO_SG8] grid 8192 local 256 | fused: - | at zero/gemm/strategies/gemv.h:828 from zero/engine_moe.h:563 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 1.149 MB
+gemm-plan: gemm_q | Q8_0 | M 2-8 | raw -> gemv_mt [grf256 -DQT=8 -DGROWS=4 -DTB=4 -DNO_SG8] grid 32768 local 256 | fused: - | at zero/gemm/strategies/gemv.h:828 from zero/engine_qwen.h:815 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 17.966 MB
+gemm-plan: gemm_k | Q8_0 | M 2-8 | raw -> gemv_mt [-DQT=8 -DGROWS=1 -DTB=4 -DNO_SG8] grid 8192 local 256 | fused: - | at zero/gemm/strategies/gemv.h:828 from zero/engine_qwen.h:816 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 1.132 MB
+gemm-plan: gemm_v | Q8_0 | M 2-8 | raw -> gemv_mt [-DQT=8 -DGROWS=1 -DTB=4 -DNO_SG8] grid 8192 local 256 | fused: - | at zero/gemm/strategies/gemv.h:828 from zero/engine_qwen.h:817 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 1.132 MB
+gemm-plan: qsa_ix | Q8_0 | M 2-8 | raw -> gemv_mt [-DQT=8 -DGROWS=1 -DTB=4 -DNO_SG8] grid 10240 local 256 | fused: - | at zero/gemm/strategies/gemv.h:828 from zero/engine_qwen.h:261 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 1.412 MB
+gemm-plan: gemm_o | Q8_0 | M 2-8 | raw -> gemv_mt [grf256 -DQT=8 -DGROWS=4 -DTB=4 -DNO_SG8] grid 8192 local 256 | fused: - | at zero/gemm/strategies/gemv.h:828 from zero/mgpu/engine_tp_shard.h:648 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 8.964 MB
+gemm-plan: hc_down1 | - | M 2-8 | - -> hc_down1 [-DHC_RT=5 -DHC_SHAPE -DHC_SE=2048 -DHC_SHC=4 -DHC_SN=272 -DHC_SKP=256 -DHC_SLR=256 -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 4352x8 local 256x1 | fused: - | at zero/engine_flashnext.h:297 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 2.608 MB
+gemm-plan: hc_up1 | - | M 2-8 | - -> hc_up1 [-DHC_RT=5 -DHC_Q8S -DHC_SKPC=256 -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 32768 local 256 | fused: - | at zero/engine_flashnext.h:308 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 2.903 MB
+gemm-plan: gemm_qkvz | Q5_K | M 2-8 | raw -> gemv_mt [grf256 -DQT=13 -DGROWS=5 -DTB=5 -DMT_SPLIT -DNO_SG8] grid 39424 local 256 | fused: qkv+z | at zero/gemm/strategies/gemv.h:828 from zero/engine_qwen.h:115 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 17.559 MB
+gemm-plan: gemm_ssm_out | Q8_0 | M 2-8 | raw -> gemv_mt [grf256 -DQT=8 -DGROWS=4 -DTB=5 -DNO_SG8] grid 8192 local 256 | fused: - | at zero/gemm/strategies/gemv.h:828 from zero/mgpu/engine_tp_shard.h:648 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 8.977 MB
+gemm-plan: hc_down1 | - | M 2-8 | - -> hc_down1 [-DHC_RT=5 -DHC_RINV -DHC_SHAPE -DHC_SE=2048 -DHC_SHC=4 -DHC_SN=272 -DHC_SKP=256 -DHC_SLR=256 -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 4352x8 local 256x1 | fused: - | at zero/engine_flashnext.h:297 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 2.608 MB
+gemm-plan: gemm_gu_sh | Q8_0 | M 2-8 | raw -> gemv_mt [-DQT=8 -DGROWS=1 -DTB=5 -DNO_SG8] grid 16384 local 256 | fused: shared gate+up | at zero/gemm/strategies/gemv.h:828 from zero/engine_moe.h:121 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 2.260 MB
+gemm-plan: moe_route | - | M 2-8 | - -> moe_route [grf256 -DNE=256 -DNU=8 -DTM=8 -DNO_SG8] grid 16x5 local 16x1 | fused: - | at zero/engine_moe.h:177 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: moe_scan | - | M 2-8 | - -> moe_scan [grf256 -DNE=256 -DNU=8 -DTM=8 -DNO_SG8] grid 256 local 256 | fused: - | at zero/engine_moe.h:187 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: moe_scatter | - | M 2-8 | - -> moe_scatter [grf256 -DNE=256 -DNU=8 -DTM=8 -DNO_SG8] grid 256 local 256 | fused: - | at zero/engine_moe.h:195 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: moe_gateup | IQ4_XS | M 2-8 | - -> moe_gateup_q [grf256 -DMOE_Q -DQT=23 -DGROWS=1 -DTM=8 -DXCACHE -DQ2F -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DQ2M=16777216 -DQ2MS=524288 -DNO_SG8] grid 8192x40 local 256x1 | fused: two int8 passes in one read | at zero/gemm/strategies/expert.h:709 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: moe_quant | - | M 2-8 | - -> moe_quant [grf256 -DNE=256 -DNU=8 -DTM=8 -DQ2M=16777216 -DQ2MS=524288 -DNO_SG8] grid 32x40 local 16x1 | fused: - | at zero/engine_moe.h:277 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: gemm_down_sh | Q8_0 | M 2-8 | raw -> gemv_mt [grf256 -DQT=8 -DGROWS=4 -DTB=5 -DNO_SG8] grid 8192 local 256 | fused: - | at zero/gemm/strategies/gemv.h:828 from zero/engine_moe.h:563 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 1.158 MB
+gemm-plan: moe_down | Q4_K | M 2-8 | - -> moe_down_q [grf256 -DMOE_Q -DQT=12 -DGROWS=4 -DTM=8 -DXCACHE -DQ2F -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DQ2M=16777216 -DQ2MS=524288 -DNO_SG8] grid 8192x40 local 256x1 | fused: two int8 passes in one read | at zero/gemm/strategies/expert.h:743 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: moe_combine | - | M 2-8 | - -> moe_combine [grf256 -DNE=256 -DNU=8 -DTM=8 -DNO_SG8] grid 2048x5 local 256x1 | fused: - | at zero/engine_moe.h:598 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: gemm_q | Q8_0 | M 2-8 | raw -> gemv_mt [grf256 -DQT=8 -DGROWS=4 -DTB=5 -DNO_SG8] grid 32768 local 256 | fused: - | at zero/gemm/strategies/gemv.h:828 from zero/engine_qwen.h:815 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 18.001 MB
+gemm-plan: gemm_k | Q8_0 | M 2-8 | raw -> gemv_mt [-DQT=8 -DGROWS=1 -DTB=5 -DNO_SG8] grid 8192 local 256 | fused: - | at zero/gemm/strategies/gemv.h:828 from zero/engine_qwen.h:816 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 1.136 MB
+gemm-plan: gemm_v | Q8_0 | M 2-8 | raw -> gemv_mt [-DQT=8 -DGROWS=1 -DTB=5 -DNO_SG8] grid 8192 local 256 | fused: - | at zero/gemm/strategies/gemv.h:828 from zero/engine_qwen.h:817 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 1.136 MB
+gemm-plan: qsa_ix | Q8_0 | M 2-8 | raw -> gemv_mt [-DQT=8 -DGROWS=1 -DTB=5 -DNO_SG8] grid 10240 local 256 | fused: - | at zero/gemm/strategies/gemv.h:828 from zero/engine_qwen.h:261 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 1.417 MB
+gemm-plan: gemm_o | Q8_0 | M 2-8 | raw -> gemv_mt [grf256 -DQT=8 -DGROWS=4 -DTB=5 -DNO_SG8] grid 8192 local 256 | fused: - | at zero/gemm/strategies/gemv.h:828 from zero/mgpu/engine_tp_shard.h:648 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 8.977 MB
+gemm-plan: hc_down1 | - | M 2-8 | - -> hc_down1 [-DHC_RT=6 -DHC_SHAPE -DHC_SE=2048 -DHC_SHC=4 -DHC_SN=272 -DHC_SKP=256 -DHC_SLR=256 -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 4352x8 local 256x1 | fused: - | at zero/engine_flashnext.h:297 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 2.649 MB
+gemm-plan: hc_up1 | - | M 2-8 | - -> hc_up1 [-DHC_RT=6 -DHC_Q8S -DHC_SKPC=256 -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 32768 local 256 | fused: - | at zero/engine_flashnext.h:308 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 2.952 MB
+gemm-plan: gemm_qkvz | Q5_K | M 2-8 | raw -> gemv_mt [grf256 -DQT=13 -DGROWS=5 -DTB=6 -DMT_SPLIT -DNO_SG8] grid 39424 local 256 | fused: qkv+z | at zero/gemm/strategies/gemv.h:828 from zero/engine_qwen.h:115 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 17.610 MB
+gemm-plan: gemm_ssm_out | Q8_0 | M 2-8 | raw -> gemv_mt [grf256 -DQT=8 -DGROWS=3 -DTB=6 -DNO_SG8] grid 11008 local 256 | fused: - | at zero/gemm/strategies/gemv.h:828 from zero/mgpu/engine_tp_shard.h:648 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 8.990 MB
+gemm-plan: hc_down1 | - | M 2-8 | - -> hc_down1 [-DHC_RT=6 -DHC_RINV -DHC_SHAPE -DHC_SE=2048 -DHC_SHC=4 -DHC_SN=272 -DHC_SKP=256 -DHC_SLR=256 -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 4352x8 local 256x1 | fused: - | at zero/engine_flashnext.h:297 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 2.649 MB
+gemm-plan: gemm_gu_sh | Q8_0 | M 2-8 | raw -> gemv_mt [-DQT=8 -DGROWS=1 -DTB=6 -DNO_SG8] grid 16384 local 256 | fused: shared gate+up | at zero/gemm/strategies/gemv.h:828 from zero/engine_moe.h:121 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 2.267 MB
+gemm-plan: gemm_down_sh | Q8_0 | M 2-8 | raw -> gemv_mt [grf256 -DQT=8 -DGROWS=3 -DTB=6 -DNO_SG8] grid 11008 local 256 | fused: - | at zero/gemm/strategies/gemv.h:828 from zero/engine_moe.h:563 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 1.167 MB
+gemm-plan: gemm_q | Q8_0 | M 2-8 | raw -> gemv_mt [grf256 -DQT=8 -DGROWS=4 -DTB=6 -DNO_SG8] grid 32768 local 256 | fused: - | at zero/gemm/strategies/gemv.h:828 from zero/engine_qwen.h:815 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 18.036 MB
+gemm-plan: gemm_k | Q8_0 | M 2-8 | raw -> gemv_mt [-DQT=8 -DGROWS=1 -DTB=6 -DNO_SG8] grid 8192 local 256 | fused: - | at zero/gemm/strategies/gemv.h:828 from zero/engine_qwen.h:816 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 1.140 MB
+gemm-plan: gemm_v | Q8_0 | M 2-8 | raw -> gemv_mt [-DQT=8 -DGROWS=1 -DTB=6 -DNO_SG8] grid 8192 local 256 | fused: - | at zero/gemm/strategies/gemv.h:828 from zero/engine_qwen.h:817 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 1.140 MB
+gemm-plan: qsa_ix | Q8_0 | M 2-8 | raw -> gemv_mt [-DQT=8 -DGROWS=1 -DTB=6 -DNO_SG8] grid 10240 local 256 | fused: - | at zero/gemm/strategies/gemv.h:828 from zero/engine_qwen.h:261 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 1.422 MB
+gemm-plan: gemm_o | Q8_0 | M 2-8 | raw -> gemv_mt [grf256 -DQT=8 -DGROWS=3 -DTB=6 -DNO_SG8] grid 11008 local 256 | fused: - | at zero/gemm/strategies/gemv.h:828 from zero/mgpu/engine_tp_shard.h:648 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 8.990 MB
+gemm-plan: hc_down1 | - | M 2-8 | - -> hc_down1 [-DHC_RT=7 -DHC_SHAPE -DHC_SE=2048 -DHC_SHC=4 -DHC_SN=272 -DHC_SKP=256 -DHC_SLR=256 -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 4352x8 local 256x1 | fused: - | at zero/engine_flashnext.h:297 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 2.691 MB
+gemm-plan: hc_up1 | - | M 2-8 | - -> hc_up1 [-DHC_RT=7 -DHC_Q8S -DHC_SKPC=256 -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 32768 local 256 | fused: - | at zero/engine_flashnext.h:308 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 3.002 MB
+gemm-plan: gemm_qkvz | Q5_K | M 2-8 | raw -> gemv_mt [grf256 -DQT=13 -DGROWS=5 -DTB=7 -DMT_SPLIT -DNO_SG8] grid 39424 local 256 | fused: qkv+z | at zero/gemm/strategies/gemv.h:828 from zero/engine_qwen.h:115 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 17.662 MB
+gemm-plan: gemm_ssm_out | Q8_0 | M 2-8 | raw -> gemv_mt [grf256 -DQT=8 -DGROWS=3 -DTB=7 -DNO_SG8] grid 11008 local 256 | fused: - | at zero/gemm/strategies/gemv.h:828 from zero/mgpu/engine_tp_shard.h:648 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 9.002 MB
+gemm-plan: hc_down1 | - | M 2-8 | - -> hc_down1 [-DHC_RT=7 -DHC_RINV -DHC_SHAPE -DHC_SE=2048 -DHC_SHC=4 -DHC_SN=272 -DHC_SKP=256 -DHC_SLR=256 -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 4352x8 local 256x1 | fused: - | at zero/engine_flashnext.h:297 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 2.691 MB
+gemm-plan: gemm_gu_sh | Q8_0 | M 2-8 | raw -> gemv_mt [-DQT=8 -DGROWS=1 -DTB=7 -DNO_SG8] grid 16384 local 256 | fused: shared gate+up | at zero/gemm/strategies/gemv.h:828 from zero/engine_moe.h:121 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 2.273 MB
+gemm-plan: gemm_down_sh | Q8_0 | M 2-8 | raw -> gemv_mt [grf256 -DQT=8 -DGROWS=3 -DTB=7 -DNO_SG8] grid 11008 local 256 | fused: - | at zero/gemm/strategies/gemv.h:828 from zero/engine_moe.h:563 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 1.175 MB
+gemm-plan: gemm_q | Q8_0 | M 2-8 | raw -> gemv_mt [grf256 -DQT=8 -DGROWS=4 -DTB=7 -DNO_SG8] grid 32768 local 256 | fused: - | at zero/gemm/strategies/gemv.h:828 from zero/engine_qwen.h:815 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 18.071 MB
+gemm-plan: gemm_k | Q8_0 | M 2-8 | raw -> gemv_mt [-DQT=8 -DGROWS=1 -DTB=7 -DNO_SG8] grid 8192 local 256 | fused: - | at zero/gemm/strategies/gemv.h:828 from zero/engine_qwen.h:816 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 1.145 MB
+gemm-plan: gemm_v | Q8_0 | M 2-8 | raw -> gemv_mt [-DQT=8 -DGROWS=1 -DTB=7 -DNO_SG8] grid 8192 local 256 | fused: - | at zero/gemm/strategies/gemv.h:828 from zero/engine_qwen.h:817 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 1.145 MB
+gemm-plan: qsa_ix | Q8_0 | M 2-8 | raw -> gemv_mt [-DQT=8 -DGROWS=1 -DTB=7 -DNO_SG8] grid 10240 local 256 | fused: - | at zero/gemm/strategies/gemv.h:828 from zero/engine_qwen.h:261 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 1.427 MB
+gemm-plan: gemm_o | Q8_0 | M 2-8 | raw -> gemv_mt [grf256 -DQT=8 -DGROWS=3 -DTB=7 -DNO_SG8] grid 11008 local 256 | fused: - | at zero/gemm/strategies/gemv.h:828 from zero/mgpu/engine_tp_shard.h:648 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 9.002 MB
+gemm-plan: hc_down1 | - | M 2-8 | - -> hc_down1 [-DHC_RT=8 -DHC_SHAPE -DHC_SE=2048 -DHC_SHC=4 -DHC_SN=272 -DHC_SKP=256 -DHC_SLR=256 -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 4352x8 local 256x1 | fused: - | at zero/engine_flashnext.h:297 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 2.732 MB
+gemm-plan: hc_up1 | - | M 2-8 | - -> hc_up1 [-DHC_RT=8 -DHC_Q8S -DHC_SKPC=256 -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 32768 local 256 | fused: - | at zero/engine_flashnext.h:308 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 3.052 MB
+gemm-plan: gemm_qkvz | Q5_K | M 2-8 | raw -> gemv_mt [grf256 -DQT=13 -DGROWS=5 -DTB=8 -DMT_SPLIT -DNO_SG8] grid 39424 local 256 | fused: qkv+z | at zero/gemm/strategies/gemv.h:828 from zero/engine_qwen.h:115 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 17.713 MB
+gemm-plan: gemm_ssm_out | Q8_0 | M 2-8 | raw -> gemv_mt [grf256 -DQT=8 -DGROWS=3 -DTB=8 -DNO_SG8] grid 11008 local 256 | fused: - | at zero/gemm/strategies/gemv.h:828 from zero/mgpu/engine_tp_shard.h:648 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 9.015 MB
+gemm-plan: hc_down1 | - | M 2-8 | - -> hc_down1 [-DHC_RT=8 -DHC_RINV -DHC_SHAPE -DHC_SE=2048 -DHC_SHC=4 -DHC_SN=272 -DHC_SKP=256 -DHC_SLR=256 -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 4352x8 local 256x1 | fused: - | at zero/engine_flashnext.h:297 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 2.732 MB
+gemm-plan: gemm_gu_sh | Q8_0 | M 2-8 | raw -> gemv_mt [-DQT=8 -DGROWS=1 -DTB=8 -DNO_SG8] grid 16384 local 256 | fused: shared gate+up | at zero/gemm/strategies/gemv.h:828 from zero/engine_moe.h:121 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 2.279 MB
+gemm-plan: gemm_down_sh | Q8_0 | M 2-8 | raw -> gemv_mt [grf256 -DQT=8 -DGROWS=3 -DTB=8 -DNO_SG8] grid 11008 local 256 | fused: - | at zero/gemm/strategies/gemv.h:828 from zero/engine_moe.h:563 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 1.184 MB
+gemm-plan: gemm_q | Q8_0 | M 2-8 | raw -> gemv_mt [grf256 -DQT=8 -DGROWS=4 -DTB=8 -DNO_SG8] grid 32768 local 256 | fused: - | at zero/gemm/strategies/gemv.h:828 from zero/engine_qwen.h:815 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 18.106 MB
+gemm-plan: gemm_k | Q8_0 | M 2-8 | raw -> gemv_mt [-DQT=8 -DGROWS=1 -DTB=8 -DNO_SG8] grid 8192 local 256 | fused: - | at zero/gemm/strategies/gemv.h:828 from zero/engine_qwen.h:816 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 1.149 MB
+gemm-plan: gemm_v | Q8_0 | M 2-8 | raw -> gemv_mt [-DQT=8 -DGROWS=1 -DTB=8 -DNO_SG8] grid 8192 local 256 | fused: - | at zero/gemm/strategies/gemv.h:828 from zero/engine_qwen.h:817 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 1.149 MB
+gemm-plan: qsa_ix | Q8_0 | M 2-8 | raw -> gemv_mt [-DQT=8 -DGROWS=1 -DTB=8 -DNO_SG8] grid 10240 local 256 | fused: - | at zero/gemm/strategies/gemv.h:828 from zero/engine_qwen.h:261 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 1.432 MB
+gemm-plan: gemm_o | Q8_0 | M 2-8 | raw -> gemv_mt [grf256 -DQT=8 -DGROWS=3 -DTB=8 -DNO_SG8] grid 11008 local 256 | fused: - | at zero/gemm/strategies/gemv.h:828 from zero/mgpu/engine_tp_shard.h:648 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 9.015 MB
+gemm-plan: hc_down1 | - | M 1 | - -> hc_down1 [-DHC_SHAPE -DHC_SE=2048 -DHC_SHC=4 -DHC_SN=272 -DHC_SKP=256 -DHC_SLR=256 -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 4352x8 local 256x1 | fused: - | at zero/engine_flashnext.h:297 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 2.442 MB
+gemm-plan: hc_up1 | - | M 1 | - -> hc_up1 [-DHC_Q8S -DHC_UPN=4 -DHC_SHAPE -DHC_SE=2048 -DHC_SHC=4 -DHC_SN=272 -DHC_SKP=256 -DHC_SLR=256 -DHC_UPQ -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 32768 local 512 | fused: - | at zero/engine_flashnext.h:308 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 2.745 MB
+gemm-plan: gemm_qkvz | Q5_K | M 1 | raw -> gemv [-DQT=13 -DGROWS=4 -DQ2F -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DGEMV_PF -DNO_SG8] grid 49152 local 256 | fused: qkv+z, two int8 passes in one read | at zero/gemm/strategies/gemv.h:769 from zero/engine_qwen.h:78 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 17.404 MB
+gemm-plan: gemm_ab | - | M 1 | - -> gemv_bf16 [-DRT=1 -DTT=1 -DW_F32 -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 1024x1 local 16x1 | fused: - | at zero/gemm/strategies/f32.h:80 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: gdn_conv | - | M 1 | - -> gdn_conv [-DCT=1 -DCONV_UPD -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 1024x1 local 64x1 | fused: conv+state update | at zero/engine_qwen.h:157 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: gdn_recur | - | M 1 | - -> gdn_recur [grf256 -DGQ=4 -DGDN_L1PF=2 -DFUSE_GATES -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 4096 local 64 | fused: recurrence+gates | at zero/engine_qwen.h:227 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 4.244 MB
+gemm-plan: gated_norm_quant | - | M 1 | - -> gated_norm_quant [-DGATE_SIGMOID -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 256x1 local 16x1 | fused: gated norm+quant | at zero/engine_qwen.h:248 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: gemm_ssm_out | Q8_0 | M 1 | raw -> gemv [-DQT=8 -DGROWS=1 -DQ2F -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DGEMV_PF -DNO_SG8] grid 32768 local 256 | fused: two int8 passes in one read | at zero/gemm/strategies/gemv.h:769 from zero/mgpu/engine_tp_shard.h:648 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 8.938 MB
+gemm-plan: hc_down1 | - | M 1 | - -> hc_down1 [-DHC_SHAPE -DHC_SE=2048 -DHC_SHC=4 -DHC_SN=272 -DHC_SKP=256 -DHC_SLR=256 -DHC_CMB -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 4352x8 local 256x1 | fused: - | at zero/engine_flashnext.h:297 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 2.450 MB
+gemm-plan: hc_up1 | - | M 1 | - -> hc_up1 [-DHC_Q8S -DHC_UPN=4 -DHC_SHAPE -DHC_SE=2048 -DHC_SHC=4 -DHC_SN=272 -DHC_SKP=256 -DHC_SLR=256 -DHC_CMB -DHC_UPQ -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 32768 local 512 | fused: - | at zero/engine_flashnext.h:308 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 2.778 MB
+gemm-plan: gemm_router | - | M 1 | - -> gemv_bf16 [-DRT=1 -DTT=1 -DW_F32 -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 4352x1 local 16x1 | fused: - | at zero/gemm/strategies/f32.h:80 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: gemm_router_sh | Q8_0 | M 1 | raw -> gemv [-DQT=8 -DGROWS=1 -DQ2F -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DGEMV_PF -DNO_SG8] grid 16384 local 256 | fused: router+shared gate/up, two int8 passes in one read | at zero/gemm/strategies/gemv.h:769 from zero/engine_moe.h:106 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 2.241 MB
+gemm-plan: moe_route | - | M 1 | - -> moe_route1 [grf256 -DNE=256 -DNU=8 -DTM=1 -DNO_SG8] grid 16 local 16 | fused: - | at zero/engine_moe.h:166 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: moe_gateup | IQ4_XS | M 1 | - -> moe_gateup_q [grf256 -DMOE_Q -DQT=23 -DGROWS=4 -DTM=1 -DGU_RL=2 -DXCACHE -DQ2F -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DQ2M=16777216 -DQ2MS=524288 -DNO_SG8] grid 1024x8 local 256x1 | fused: two int8 passes in one read | at zero/gemm/strategies/expert.h:709 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 8.932 MB
+gemm-plan: moe_quant | - | M 1 | - -> moe_quant [grf256 -DNE=256 -DNU=8 -DTM=1 -DQ2M=16777216 -DQ2MS=524288 -DNO_SG8] grid 32x8 local 16x1 | fused: - | at zero/engine_moe.h:277 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: swiglu_quant | - | M 1 | - -> swiglu_quant [-DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 32x1 local 16x1 | fused: swiglu+quant | at zero/engine_moe.h:541 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: gemm_down_sh | Q8_0 | M 1 | raw -> gemv [-DQT=8 -DGROWS=1 -DQ2F -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DGEMV_PF -DNO_SG8] grid 32768 local 256 | fused: two int8 passes in one read | at zero/gemm/strategies/gemv.h:769 from zero/engine_moe.h:563 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 1.132 MB
+gemm-plan: moe_down | Q4_K | M 1 | - -> moe_down_q [grf256 -DMOE_Q -DQT=12 -DGROWS=8 -DTM=1 -DDN_RL=4 -DXCACHE -DQ2F -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DQ2M=16777216 -DQ2MS=524288 -DMOE_VBK -DNO_SG8] grid 1024x8 local 256x1 | fused: two int8 passes in one read | at zero/gemm/strategies/expert.h:743 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 4.789 MB
+gemm-plan: moe_combine | - | M 1 | - -> moe_combine [grf256 -DNE=256 -DNU=8 -DTM=1 -DNO_SG8] grid 2048x1 local 256x1 | fused: - | at zero/engine_moe.h:598 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: hc_combine_rms | - | M 1 | - -> hc_combine_rms [-DHC_CRE=2048 -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 256x4x1 local 256x1x1 | fused: - | at zero/engine_flashnext.h:568 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 0.074 MB
+gemm-plan: ple_gemv | - | M 1 | - -> gemv_bf16 [-DRT=1 -DTT=1 -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 131072x1 local 16x1 | fused: - | at zero/gemm/strategies/f32.h:80 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: ple | - | M 1 | - -> ple_gate [-DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 256x1 local 256x1 | fused: - | at zero/engine_flashnext.h:842 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: ple | - | M 1 | - -> ple_conv_add [-DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 8192x1 local auto 1024x1 | fused: - | at zero/engine_flashnext.h:867 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: ple | - | M 1 | - -> ple_hist_update [-DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 8192 local auto 1024x1 | fused: - | at zero/engine_flashnext.h:874 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: gemm_q | Q8_0 | M 1 | raw -> gemv [-DQT=8 -DGROWS=2 -DQ2F -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DGEMV_PF -DNO_SG8] grid 65536 local 256 | fused: two int8 passes in one read | at zero/gemm/strategies/gemv.h:769 from zero/engine_qwen.h:815 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 17.896 MB
+gemm-plan: gemm_k | Q8_0 | M 1 | raw -> gemv [-DQT=8 -DGROWS=1 -DQ2F -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DGEMV_PF -DNO_SG8] grid 8192 local 256 | fused: two int8 passes in one read | at zero/gemm/strategies/gemv.h:769 from zero/engine_qwen.h:816 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 1.123 MB
+gemm-plan: gemm_v | Q8_0 | M 1 | raw -> gemv [-DQT=8 -DGROWS=1 -DQ2F -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DGEMV_PF -DNO_SG8] grid 8192 local 256 | fused: two int8 passes in one read | at zero/gemm/strategies/gemv.h:769 from zero/engine_qwen.h:817 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 1.123 MB
+gemm-plan: rope_table | - | M 1 | - -> rope_table_q [-DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 32x1 local auto 32x1 | fused: - | at zero/engine_qwen.h:780 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: attn_prep | - | M 1 | - -> attn_prep [-DSB=4 -DKV8_RING=1024 -DROPE_TAB -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 288x1 local 16x1 | fused: q/k norm+rope+kv store | at zero/engine_qwen.h:861 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: qsa_ix | Q8_0 | M 1 | raw -> gemv [-DQT=8 -DGROWS=1 -DQ2F -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DGEMV_PF -DNO_SG8] grid 10240 local 256 | fused: two int8 passes in one read | at zero/gemm/strategies/gemv.h:769 from zero/engine_qwen.h:261 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 1.402 MB
+gemm-plan: qsa | - | M 1 | - -> qsa_pool [-DQR=4 -DQH=4 -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 16 local 16 | fused: - | at zero/engine_qwen.h:349 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: qsa | - | M 1 | - -> qsa_tail [-DQR=4 -DQH=4 -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 128 local 128 | fused: - | at zero/engine_qwen.h:361 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-layer plan: attention | hpg 8 hd 256 | T 1 -> attn_dec (up to 8 rows) | split sg 512 smax 256 grf 256 kw8 0 | dsplit by the rules from 8 q heads, len 256, else from position -1 | entry: ops_attn.cl attn_decode, attn_split, attn_dsplit, attn_combine (9-16 rows: Qwen4's KV8 ring)
+gemm-plan: attention | - | M 1 | - -> attn_dsplit [grf256 -DHD=256 -DHPG=8 -DHS=2 -DTPW=1 -DSB=4 -DHG=4 -DNSUB=4 -DTR=1 -DROWVMT -DKV8_RING=1024 -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 128x2 local 128x1 | fused: - | at zero/engine.h:2860 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 0.095 MB
+gemm-plan: attn_combine | - | M 1 | - -> attn_combine [-DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 4096 local 64 | fused: - | at zero/engine.h:2866 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 0.033 MB
+gemm-plan: attn_gate_quant | - | M 1 | - -> attn_gate_quant [-DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 256x1 local 16x1 | fused: attn gate+quant | at zero/engine_qwen.h:952 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: gemm_o | Q8_0 | M 1 | raw -> gemv [-DQT=8 -DGROWS=1 -DQ2F -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DGEMV_PF -DNO_SG8] grid 32768 local 256 | fused: two int8 passes in one read | at zero/gemm/strategies/gemv.h:769 from zero/mgpu/engine_tp_shard.h:648 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 8.938 MB
+gemm-plan: moe_gateup | IQ4_XS | M 1 | - -> moe_gateup_q [grf256 -DMOE_Q -DQT=23 -DGROWS=1 -DTM=1 -DXCACHE -DQ2F -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DQ2M=16777216 -DQ2MS=524288 -DNO_SG8] grid 8192x8 local 256x1 | fused: two int8 passes in one read | at zero/gemm/strategies/expert.h:709 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: moe_down | Q4_K | M 1 | - -> moe_down_q [grf256 -DMOE_Q -DQT=12 -DGROWS=4 -DTM=1 -DXCACHE -DQ2F -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DQ2M=16777216 -DQ2MS=524288 -DMOE_VBK -DNO_SG8] grid 8192x8 local 256x1 | fused: two int8 passes in one read | at zero/gemm/strategies/expert.h:743 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: hc_down1 | - | M 1 | - -> hc_down1 [-DHC_RINV -DHC_SHAPE -DHC_SE=2048 -DHC_SHC=4 -DHC_SN=256 -DHC_SKP=256 -DHC_SLR=256 -DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 4096x8 local 256x1 | fused: - | at zero/engine_flashnext.h:297 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 2.302 MB
+gemm-plan: xw_w2_check | Q5_K | M chunk | w8 jit -> gemm_xw [grf256 -DXW_TM=64 -DXW_NC=2 -DXW_PF=3 -DXW_PFD=1 -DXW_WGX=4 -DX2D -DXW_2D -DXW_2D_C -DXW_C_RND -DNO_SG8] grid 64x2 local 64x2 | fused: - | at zero/xe2/engine_xw.h:598 from zero/engine_qwen.h:78 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 0.591 MB
+gemm-plan: xw_w2_check | Q5_K | M chunk | w8 jit -> gemm_xw_w2 [grf256 -DXW_W2 -DXW_TM=32 -DXW_NC=1 -DXW_WGX=8 -DXW_PF=3 -DXW_PFD=1 -DX2D -DNO_SG8] grid 256x2 local 128x2 | fused: - | at zero/xe2/engine_xw.h:1024 from zero/engine_qwen.h:78 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 1.116 MB
+inferzero: the two-plane H8 GEMM's three products in one launch (ARC_H8_W2=2, results checked)
+gemm-plan: h8_colmax | Q5_K | M chunk | w8 jit -> h8r_colmax [-DHB=1024 -DSRC=103 -DNO_SG8] grid 131072x2 local 256x1 | fused: - | at zero/engine_h8.h:217 from zero/engine_qwen.h:78 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+inferzero: kernel h8r_weights spills 1280 bytes per thread at 128 registers with this driver: rebuilt at 256 (0 there; build options: -cl-std=CL3.0 -cl-mad-enable -DHB=1024 -DSRC=103 -DROT_BYVAL -DWRES -DNO_SG8)
+gemm-plan: h8_weights | Q5_K | M chunk | w8 jit -> h8r_weights [grf256 -DHB=1024 -DSRC=103 -DROT_BYVAL -DWRES -DNO_SG8] grid 131072x2 local 256x1 | fused: - | at zero/engine_h8.h:227 from zero/engine_qwen.h:78 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+inferzero: kernel h8r_act spills 704 bytes per thread at 128 registers with this driver: rebuilt at 256 (0 there; build options: -cl-std=CL3.0 -cl-mad-enable -DHB=1024 -DQ2 -DQ2IN_AQ=33554432 -DQ2IN_SC=1048576 -DNO_SG8)
+gemm-plan: h8_act | Q5_K | M chunk | w8 jit -> h8r_act [grf256 -DHB=1024 -DQ2 -DQ2IN_AQ=33554432 -DQ2IN_SC=1048576 -DNO_SG8] grid 16384 local 32 | fused: - | at zero/engine_h8.h:555 from zero/engine_qwen.h:78 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: gemm_qkv | Q5_K | M chunk | w8 jit -> gemm_xw_w2 [grf256 -DXW_W2 -DXW_TM=32 -DXW_NC=1 -DXW_WGX=8 -DXW_PF=3 -DXW_PFD=1 -DX2D -DNO_SG8] grid 32768x4 local 128x4 | fused: - | at zero/xe2/engine_xw.h:1024 from zero/engine_qwen.h:78 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 52.498 MB
+gemm-plan: h8_colmax | Q5_K | M chunk | w8 jit -> h8r_colmax [-DHB=1024 -DSRC=103 -DNO_SG8] grid 65536x2 local 256x1 | fused: - | at zero/engine_h8.h:217 from zero/engine_qwen.h:121 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: h8_weights | Q5_K | M chunk | w8 jit -> h8r_weights [grf256 -DHB=1024 -DSRC=103 -DROT_BYVAL -DWRES -DNO_SG8] grid 65536x2 local 256x1 | fused: - | at zero/engine_h8.h:227 from zero/engine_qwen.h:121 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: gemm_z | Q5_K | M chunk | w8 jit -> gemm_xw_w2 [grf256 -DXW_W2 -DXW_TM=32 -DXW_NC=1 -DXW_WGX=8 -DXW_PF=3 -DXW_PFD=1 -DX2D -DNO_SG8] grid 16384x4 local 128x4 | fused: - | at zero/xe2/engine_xw.h:1024 from zero/engine_qwen.h:121 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 27.300 MB
+gemm-plan: gdn_kq | - | M chunk | - -> gdn_kq [grf256 -DNO_SG8] grid 4096 local 16 | fused: - | at zero/xe2/engine_xe2.h:837 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 20.972 MB
+gemm-plan: gdn_abt | - | M chunk | - -> gdn_abt [grf256 -DNO_SG8] grid 8192 local 16 | fused: - | at zero/xe2/engine_xe2.h:840 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 25.559 MB
+gemm-plan: gdn_state | - | M chunk | - -> gdn_state [grf256 -DNO_SG8] grid 8192 local 256 | fused: - | at zero/xe2/engine_xe2.h:843 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 38.011 MB
+gemm-plan: h8_colmax | Q8_0 | M chunk | w8 jit -> h8r_colmax [-DHB=1024 -DSRC=8 -DNO_SG8] grid 32768x4 local 256x1 | fused: - | at zero/engine_h8.h:217 from zero/mgpu/engine_tp_shard.h:648 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+inferzero: kernel h8r_weights spills 1280 bytes per thread at 128 registers with this driver: rebuilt at 256 (0 there; build options: -cl-std=CL3.0 -cl-mad-enable -DHB=1024 -DSRC=8 -DROT_BYVAL -DWRES -DNO_SG8)
+gemm-plan: h8_weights | Q8_0 | M chunk | w8 jit -> h8r_weights [grf256 -DHB=1024 -DSRC=8 -DROT_BYVAL -DWRES -DNO_SG8] grid 32768x4 local 256x1 | fused: - | at zero/engine_h8.h:227 from zero/mgpu/engine_tp_shard.h:648 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: h8_act | Q8_0 | M chunk | w8 jit -> h8r_act [grf256 -DHB=1024 -DQ2 -DQ2IN_AQ=33554432 -DQ2IN_SC=1048576 -DNO_SG8] grid 32768 local 64 | fused: - | at zero/engine_h8.h:555 from zero/mgpu/engine_tp_shard.h:648 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: gemm_ssm_out | Q8_0 | M chunk | w8 jit -> gemm_xw_w2 [grf256 -DXW_W2 -DXW_TM=32 -DXW_NC=1 -DXW_WGX=8 -DXW_PF=3 -DXW_PFD=1 -DX2D -DNO_SG8] grid 8192x4 local 128x4 | fused: - | at zero/xe2/engine_xw.h:1024 from zero/mgpu/engine_tp_shard.h:648 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 25.186 MB
+gemm-plan: h8_colmax | Q8_0 | M chunk | w8 jit -> h8r_colmax [-DHB=1024 -DSRC=8 -DNO_SG8] grid 131072x2 local 256x1 | fused: - | at zero/engine_h8.h:217 from zero/engine_qwen.h:815 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: h8_weights | Q8_0 | M chunk | w8 jit -> h8r_weights [grf256 -DHB=1024 -DSRC=8 -DROT_BYVAL -DWRES -DNO_SG8] grid 131072x2 local 256x1 | fused: - | at zero/engine_h8.h:227 from zero/engine_qwen.h:815 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: h8_act | Q8_0 | M chunk | w8 jit -> h8r_act [grf256 -DHB=1024 -DQ2 -DQ2IN_AQ=33554432 -DQ2IN_SC=1048576 -DNO_SG8] grid 16384 local 32 | fused: - | at zero/engine_h8.h:555 from zero/engine_qwen.h:815 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: gemm_q | Q8_0 | M chunk | w8 jit -> gemm_xw_w2 [grf256 -DXW_W2 -DXW_TM=32 -DXW_NC=1 -DXW_WGX=8 -DXW_PF=3 -DXW_PFD=1 -DX2D -DNO_SG8] grid 32768x4 local 128x4 | fused: - | at zero/xe2/engine_xw.h:1024 from zero/engine_qwen.h:815 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 52.498 MB
+gemm-layer plan: attention | hpg 8 hd 256 | T >=256 -> attn_q8 (DP4a) | hs 4 nsp 2 tpw 16 (work-group 512) k4 0 | entry: ops_attn.cl attn_q8 (DP4a; -DQSA with sparse masks)
+gemm-plan: gemm_o | Q8_0 | M chunk | w8 jit -> gemm_xw_w2 [grf256 -DXW_W2 -DXW_TM=32 -DXW_NC=1 -DXW_WGX=8 -DXW_PF=3 -DXW_PFD=1 -DX2D -DNO_SG8] grid 8192x4 local 128x4 | fused: - | at zero/xe2/engine_xw.h:1024 from zero/mgpu/engine_tp_shard.h:648 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 25.186 MB
+inferzero: kernel h8r_decode spills 1216 bytes per thread at 128 registers with this driver: rebuilt at 256 (0 there; build options: -cl-std=CL3.0 -cl-mad-enable -DH8RDEC -DH8DR=4 -DQT=8 -DHB=1024 -DSRC=8 -DWRES -DNO_SG8)
+gemm-plan: h8_decode | Q8_0 | M chunk | w8 jit -> h8r_decode [grf256 -DH8RDEC -DH8DR=4 -DQT=8 -DHB=1024 -DSRC=8 -DWRES -DNO_SG8] grid 32768x1 local 256x1 | fused: - | at zero/engine_h8.h:269 from zero/mgpu/engine_tp_shard.h:648 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 18.350 MB
+gemm-plan: h8_decode | Q8_0 | M chunk | w8 jit -> h8r_decode [grf256 -DH8RDEC -DH8DR=4 -DQT=8 -DHB=1024 -DSRC=8 -DWRES -DNO_SG8] grid 131072x1 local 256x1 | fused: - | at zero/engine_h8.h:269 from zero/engine_qwen.h:815 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes 36.700 MB
+gemm-plan: lg_max | - | M 1 | - -> lg_max [-DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 16384x1 local 256x1 | fused: - | at zero/engine_compact.h:56 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: lg_compact | - | M 1 | - -> lg_compact [-DQ2_AQ=33554432 -DQ2_SC=1048576 -DQ2_AB=2097152 -DNO_SG8] grid 16384x1 local 256x1 | fused: - | at zero/engine_compact.h:63 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: read_gbs | - | M 1 | - -> rd_block [] grid 81920 local 256 | fused: - | at zero/engine.h:387 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan: read_gbs | - | M 1 | - -> rd_strip [] grid 65536 local 256 | fused: - | at zero/engine.h:387 | gpu Intel(R) Arc(TM) B580 Graphics|32.0.101. | bytes -
+gemm-plan summary (freed): qwen4exp (Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf): 316 routes, 58 kernels; fused: attn gate+quant; conv+state update; decode+expert gemm; gated norm+quant; q/k norm+rope+kv store; qkv+z; recurrence+gates; router+shared gate/up; shared gate+up; swiglu+quant; two int8 passes in one read
+gemm-plan memory (freed): counted by the engine 10.344 GiB, device memory allocated now 10.344 GiB on GPU 0
+
+## P. proof: the golden prompts' logits (tests\gemm_golden.ps1's base and short) and gemm_check --quick
+logits base: A0C3159298732B16, 16 tokens generated
+logits short: 8C8CB443E0B6C713, 16 tokens generated
+gemm_check: the load took 5.04 GiB of GPU memory (the model's matrices included)
+gemm_check: 1828 cases in 217 s: 1706 ok, 0 not ok, 102 skipped; 0 not deterministic, 0 pairs differ, 0 with spills, 0 prompt forms end to end over 8x their GEMV's; fused forms: 0 unlike their unfused chain, 20 not taken here; expert paths: 0 unlike the next; <temp>\inferzero-kit-e4c92485\gemm_check.tsv
+skipped 52: K not a multiple of the type's block
+skipped 50: the GEMM takes N x 16, K x 256 (a model's matrix of this shape: GEMV only)
+
+## S. spill scan (runz --spill-scan once a switch set; this PC: b-series (from the GPU the runs use, PCI id 0xe20b); 14 sets)
+model words: moe qsa flashnext mtp
+skipped: ARC_140T_RES (for dense models only)
+skipped: ARC_H8_MIN (for dense Qwen3.5 / 3.8 models only)
+skipped: ARC_H8_Q2 (for dense Qwen3.5 / 3.8 models only)
+skipped: ARC_TP_P2P (needs 2 or more GPUs)
+skipped: ARC_GEMV_GU (for dense models only)
+skipped: ARC_MOE_BIG_CHUNK (for standard MoE models only)
+skipped: ARC_H8 (for dense Qwen3.5 / 3.8 models only)
+skipped: ARC_TP_ATT_KVSPLIT (needs 2 or more GPUs)
+skipped: best ptl-35b (for igpu-ptl)
+skipped: best mtl-npu (for igpu-xe-lpg)
+skipped: best alchemist-res (for alchemist)
+skipped: best bseries-tp (for b-series + multi-gpu)
+set defaults : 192 kernel forms (chunk 4096; passes of 1 2 4 8 9 16 512 4096 rows, 2 slots batched, from position 20000, 13.0 s): 10 of them spill
+  not reached: drafting (no drafter loaded: --mtp, --dflash or --dspark)
+set defaults --mtp : 274 kernel forms (chunk 4096; passes of 1 2 4 8 9 16 512 4096 rows, drafting, 5.7 s): 10 of them spill
+set ARC_XCPU=1 : 192 kernel forms (chunk 4096; passes of 1 2 4 8 9 16 512 4096 rows, 2 slots batched, 4.3 s): 10 of them spill
+  passes run (--spill-dry: not with a MoE model, the host reads its routing)
+set ARC_XCPU=0 : 190 kernel forms (chunk 4096; passes of 1 2 4 8 9 16 512 4096 rows, 2 slots batched, 4.2 s): 10 of them spill
+  passes run (--spill-dry: not with a MoE model, the host reads its routing)
+set ARC_XCPU_Q2=1 : 190 kernel forms (chunk 4096; passes of 1 2 4 8 9 16 512 4096 rows, 2 slots batched, 4.2 s): 10 of them spill
+  passes run (--spill-dry: not with a MoE model, the host reads its routing)
+set ARC_FN_PRECISE=0 : 201 kernel forms (chunk 4096; passes of 1 2 4 8 9 16 512 4096 rows, 2 slots batched, 15.7 s): 6 of them spill
+  passes run (--spill-dry: not with a MoE model, the host reads its routing)
+set ARC_MTP_VOCAB=32768 : 190 kernel forms (chunk 4096; passes of 1 2 4 8 9 16 512 4096 rows, 2 slots batched, 4.2 s): 10 of them spill
+  passes run (--spill-dry: not with a MoE model, the host reads its routing)
+set ARC_MTP_VOCAB=0 : 190 kernel forms (chunk 4096; passes of 1 2 4 8 9 16 512 4096 rows, 2 slots batched, 4.2 s): 10 of them spill
+  passes run (--spill-dry: not with a MoE model, the host reads its routing)
+set ARC_BATCH=64 : 190 kernel forms (chunk 4096; passes of 1 2 4 8 9 16 512 4096 rows, 2 slots batched, 4.3 s): 10 of them spill
+  passes run (--spill-dry: not with a MoE model, the host reads its routing)
+set ARC_BATCH=0 : 190 kernel forms (chunk 4096; passes of 1 2 4 8 9 16 512 4096 rows, 2 slots batched, 4.2 s): 10 of them spill
+  passes run (--spill-dry: not with a MoE model, the host reads its routing)
+set ARC_QSA=1 : 190 kernel forms (chunk 4096; passes of 1 2 4 8 9 16 512 4096 rows, 2 slots batched, 4.1 s): 10 of them spill
+  passes run (--spill-dry: not with a MoE model, the host reads its routing)
+set ARC_QSA=0 : 182 kernel forms (chunk 4096; passes of 1 2 4 8 9 16 512 4096 rows, 2 slots batched, 4.1 s): 10 of them spill
+  passes run (--spill-dry: not with a MoE model, the host reads its routing)
+set ARC_XBUF=1 : 190 kernel forms (chunk 4096; passes of 1 2 4 8 9 16 512 4096 rows, 2 slots batched, 5.1 s): 10 of them spill
+  passes run (--spill-dry: not with a MoE model, the host reads its routing)
+set ARC_XBUF=0 : 190 kernel forms (chunk 4096; passes of 1 2 4 8 9 16 512 4096 rows, 2 slots batched, 4.2 s): 10 of them spill
+  passes run (--spill-dry: not with a MoE model, the host reads its routing)
+forms over every set: 382, of them spilling: 12 (spill and private bytes a thread; the sets that made each)
+spill 4544 | private 0 | gemm | every set | -cl-std=CL3.0 -cl-mad-enable -DACT32 -DMOE_TILES -DQTYPE=8 -DXMX -DTP=8 -DNO_SG8
+spill 2624 | private 0 | decode_w8_one | defaults, defaults --mtp, ARC_XCPU=1, ARC_XCPU=0 and 9 more | -cl-std=CL3.0 -cl-mad-enable -cl-intel-256-GRF-per-thread -DW8_ONE -DQT=12 -DTOPS_N=512 -DXCACHE -DWRES -DNO_SG8
+spill 2560 | private 0 | decode_w8_one | ARC_FN_PRECISE=0 | -cl-std=CL3.0 -cl-mad-enable -cl-intel-256-GRF-per-thread -DW8_ONE -DQT=12 -DTOPS_N=512 -DXCACHE -DNO_SG8
+spill 2112 | private 0 | attn_fx | ARC_FN_PRECISE=0 | -cl-std=CL3.0 -cl-mad-enable -cl-intel-256-GRF-per-thread -DHD=256 -DHPG=8 -DNT=16 -DNH=2 -DFX_PF -DNO_SG8
+spill 1280 | private 0 | h8r_weights | defaults, defaults --mtp, ARC_XCPU=1, ARC_XCPU=0 and 9 more | -cl-std=CL3.0 -cl-mad-enable -DHB=1024 -DSRC=103 -DROT_BYVAL -DWRES -DNO_SG8
+spill 1280 | private 0 | h8r_weights | defaults, defaults --mtp, ARC_XCPU=1, ARC_XCPU=0 and 9 more | -cl-std=CL3.0 -cl-mad-enable -DHB=1024 -DSRC=8 -DROT_BYVAL -DWRES -DNO_SG8
+spill 1216 | private 0 | h8r_decode | defaults, defaults --mtp, ARC_XCPU=1, ARC_XCPU=0 and 9 more | -cl-std=CL3.0 -cl-mad-enable -DH8RDEC -DH8DR=4 -DQT=8 -DHB=1024 -DSRC=8 -DWRES -DNO_SG8
+spill 1152 | private 1024 | gemm | every set | -cl-std=CL3.0 -cl-mad-enable -DACT32 -DMOE_TILES -DQTYPE=100 -DXMX -DTP=8 -DTILE_RD64 -DNO_SG8
+spill 896 | private 1024 | gemm | every set | -cl-std=CL3.0 -cl-mad-enable -DACT32 -DMOE_TILES -DQTYPE=100 -DXMX -DTP=8 -DTILE_RD64 -DTILE_FSC -DNO_SG8
+spill 768 | private 1024 | gemm | every set | -cl-std=CL3.0 -cl-mad-enable -DACT32 -DMOE_TILES -DQTYPE=100 -DXMX -DTP=8 -DNO_SG8
+spill 704 | private 0 | h8r_act | defaults, defaults --mtp, ARC_XCPU=1, ARC_XCPU=0 and 9 more | -cl-std=CL3.0 -cl-mad-enable -DHB=1024 -DQ2 -DQ2IN_AQ=33554432 -DQ2IN_SC=1048576 -DNO_SG8
+spill 512 | private 0 | decode_w8_one | defaults, defaults --mtp, ARC_XCPU=1, ARC_XCPU=0 and 9 more | -cl-std=CL3.0 -cl-mad-enable -DW8_ONE -DQT=23 -DTOPS_N=512 -DXCACHE -DWRES -DNO_SG8
+
+## E. speed, prompt 512 + generation 128 (run 1)
+runz <model> --bench-pp 512 --n 128
+pp512 run 0: 781.2 ms  ->  655.4 tokens/s
+pp512 run 1: 678.3 ms  ->  754.8 tokens/s
+pp512 run 2: 673.5 ms  ->  760.2 tokens/s
+tg128: 3288.9 ms  ->  38.92 tokens/s
+
+## E. speed, prompt 4096 (run 1)
+runz <model> --bench-pp 4096 --n 1
+pp4096 run 0: 2156.5 ms  ->  1899.3 tokens/s
+pp4096 run 1: 1676.6 ms  ->  2443.1 tokens/s
+pp4096 run 2: 1679.7 ms  ->  2438.5 tokens/s
+
+## E. speed, prompt 512 + generation 128 (run 2)
+runz <model> --bench-pp 512 --n 128
+pp512 run 0: 761.5 ms  ->  672.4 tokens/s
+pp512 run 1: 724.8 ms  ->  706.4 tokens/s
+pp512 run 2: 721.6 ms  ->  709.5 tokens/s
+tg128: 1958.1 ms  ->  65.37 tokens/s
+
+## E. speed, prompt 4096 (run 2)
+runz <model> --bench-pp 4096 --n 1
+pp4096 run 0: 1797.4 ms  ->  2278.9 tokens/s
+pp4096 run 1: 1671.9 ms  ->  2449.9 tokens/s
+pp4096 run 2: 1671.4 ms  ->  2450.6 tokens/s
+
+## G. launches a generated token (ARC_LAUNCH_STATS=1)
+runz <model> --bench-pp 512 --n 32  (ARC_LAUNCH_STATS=1)
+tg32: 547.2 ms  ->  58.48 tokens/s
+launches: 847 per token, host waits 41.0; host 2.47 ms appending + 0.63 ms setting arguments per token (3.7 us per launch)
+
+## G. generation profile (--prof-gen)
+runz <model> --bench-pp 512 --n 32 --prof-gen
+tg steps: min 13.4, median 14.8, max 19.6 ms; first 8: 17.9 14.8 14.4 14.3 14.0 15.4 16.8 16.9
+GPU time by kernel (last profiled forward): total 396.9 ms
+   int8 TOPS (the products as launched, tokens padded to the tile) and their share of this GPU's measured peaks: int8 55.2 TOPS on DP4a, 225.2 on XMX (f16 on XMX: half);
+  moe_gateup              61.34 ms   15.5%  (1430 launches)  (bytes for 1130 of 1430 launches)
+  gemm_qkvz               51.91 ms   13.1%  (960 launches)    17.404 MB a call    321.8 GB/s
+  lm_head                 40.90 ms   10.3%  (32 launches)   419.169 MB a call    328.0 GB/s
+  moe_down                35.33 ms    8.9%  (1430 launches)  (bytes for 1130 of 1430 launches)
+  hc_down1                32.17 ms    8.1%  (2592 launches)     2.448 MB a call    197.3 GB/s
+  hc_up1                  28.83 ms    7.3%  (2592 launches)     2.772 MB a call    249.2 GB/s
+  gemm_ssm_out            24.79 ms    6.2%  (960 launches)     8.938 MB a call    346.1 GB/s
+  gemm_q                  15.94 ms    4.0%  (320 launches)    17.896 MB a call    359.3 GB/s
+  gemm_router             15.35 ms    3.9%  (1280 launches)  -
+  gemm_ab                 11.51 ms    2.9%  (960 launches)  -
+  gemm_router_sh          11.17 ms    2.8%  (1280 launches)     2.241 MB a call    256.8 GB/s
+  gdn_recur                9.36 ms    2.4%  (960 launches)     4.244 MB a call    435.0 GB/s
+  attention                8.67 ms    2.2%  (320 launches)     0.629 MB a call     23.2 GB/s    0.32 TOPS     1 %
+  gemm_o                   8.10 ms    2.0%  (320 launches)     8.938 MB a call    353.2 GB/s
+  gemm_down_sh             6.96 ms    1.8%  (1280 launches)     1.132 MB a call    208.2 GB/s
+  moe_route                5.01 ms    1.3%  (1280 launches)  -
+  swiglu_quant             4.52 ms    1.1%  (1280 launches)  -
+  ple_gemv                 3.50 ms    0.9%  (64 launches)  -
+  moe_quant                3.49 ms    0.9%  (1430 launches)  -
+  gated_norm_quant         2.76 ms    0.7%  (960 launches)  -
+  gdn_conv                 2.26 ms    0.6%  (960 launches)  -
+  moe_combine              1.82 ms    0.5%  (1280 launches)  -
+  qsa_ix                   1.69 ms    0.4%  (320 launches)     1.402 MB a call    265.0 GB/s
+  gemm_k                   1.61 ms    0.4%  (320 launches)     1.123 MB a call    223.7 GB/s
+  gemm_v                   1.56 ms    0.4%  (320 launches)     1.123 MB a call    229.6 GB/s
+  attn_prep                1.44 ms    0.4%  (320 launches)  -
+  ple                      1.22 ms    0.3%  (96 launches)  -
+  qsa                      1.15 ms    0.3%  (400 launches)  -
+  attn_gate_quant          0.95 ms    0.2%  (320 launches)  -
+  attn_combine             0.75 ms    0.2%  (320 launches)     0.066 MB a call     28.3 GB/s
+  lg_max                   0.29 ms    0.1%  (31 launches)  -
+  hc_combine_rms           0.27 ms    0.1%  (64 launches)     0.074 MB a call     17.6 GB/s
+  lg_compact               0.19 ms    0.0%  (31 launches)  -
+  rope_table               0.09 ms    0.0%  (32 launches)  -
+  moe_gateup | IQ4_XS gate + up       61.34 ms  (1430 launches)
+  moe_down | Q4_K down                35.33 ms  (1430 launches)
+
+## G. prompt profile (--prof)
+runz <model> --bench-pp 512 --n 1 --prof
+GPU time by kernel (last profiled forward): total 337.8 ms
+   int8 TOPS (the products as launched, tokens padded to the tile) and their share of this GPU's measured peaks: int8 55.2 TOPS on DP4a, 225.2 on XMX (f16 on XMX: half);
+  moe_gateup             125.38 ms   37.1%  (80 launches)   107.384 MB a call     68.5 GB/s   14.76 TOPS XMX     7 %
+  moe_down                86.09 ms   25.5%  (80 launches)   133.084 MB a call    123.7 GB/s   10.75 TOPS XMX     5 %
+  hc_upmix                11.63 ms    3.4%  (80 launches)    23.859 MB a call    164.1 GB/s   29.54 TOPS XMX    13 %
+  hc_cnorm                10.44 ms    3.1%  (78 launches)    47.350 MB a call    353.8 GB/s
+  h8_decode                9.81 ms    2.9%  (50 launches)    22.020 MB a call    112.3 GB/s
+  gemm_qkv                 8.99 ms    2.7%  (30 launches)    52.498 MB a call    175.2 GB/s  172.03 TOPS XMX    76 %
+  h8_weights               7.85 ms    2.3%  (60 launches)  -
+  gdn_state                7.02 ms    2.1%  (30 launches)    38.011 MB a call    162.4 GB/s
+  hc_down                  6.34 ms    1.9%  (160 launches)     8.061 MB a call    203.3 GB/s   57.55 TOPS XMX    26 %
+  decode_w8                5.47 ms    1.6%  (290 launches)     7.351 MB a call    390.0 GB/s
+  gemm_ssm_out             5.32 ms    1.6%  (30 launches)    25.186 MB a call    142.1 GB/s  145.36 TOPS XMX    65 %
+  moe_combine              4.79 ms    1.4%  (40 launches)  -
+  gemm_z                   4.75 ms    1.4%  (30 launches)    27.300 MB a call    172.4 GB/s  162.75 TOPS XMX    72 %
+  gemm_router              4.61 ms    1.4%  (40 launches)     6.980 MB a call     60.6 GB/s    4.95 TOPS f16 XMX     4 %
+  gemm_ab                  4.01 ms    1.2%  (30 launches)     4.850 MB a call     36.3 GB/s    1.00 TOPS f16 XMX     1 %
+  h8_act                   3.72 ms    1.1%  (80 launches)  -
+  gemm_q                   3.05 ms    0.9%  (10 launches)    52.498 MB a call    172.0 GB/s  168.88 TOPS XMX    75 %
+  gdn_conv                 2.59 ms    0.8%  (30 launches)  -
+  gdn_abt                  2.49 ms    0.7%  (30 launches)    25.559 MB a call    308.3 GB/s
+  ple_gemv                 2.32 ms    0.7%  (2 launches)    35.652 MB a call     30.7 GB/s    9.25 TOPS f16 XMX     8 %
+  gemm_down_sh             1.94 ms    0.6%  (80 launches)     7.766 MB a call    320.1 GB/s   44.25 TOPS XMX    20 %
+  gated_norm_quant         1.88 ms    0.6%  (30 launches)  -
+  attention                1.81 ms    0.5%  (10 launches)    11.076 MB a call     61.3 GB/s   11.91 TOPS    22 %
+  gemm_o                   1.77 ms    0.5%  (10 launches)    25.186 MB a call    142.5 GB/s  145.82 TOPS XMX    65 %
+  gemm_gate_sh             1.31 ms    0.4%  (80 launches)     3.932 MB a call    240.4 GB/s   65.66 TOPS XMX    29 %
+  lm_head                  1.30 ms    0.4%  (1 launches)   419.169 MB a call    323.5 GB/s
+  gdn_kq                   1.29 ms    0.4%  (30 launches)    20.972 MB a call    487.9 GB/s
+  moe_quant                1.29 ms    0.4%  (40 launches)  -
+  gemm_up_sh               1.24 ms    0.4%  (80 launches)     3.932 MB a call    253.8 GB/s   69.30 TOPS XMX    31 %
+  hc_mix                   1.13 ms    0.3%  (80 launches)  -
+  moe_route                1.09 ms    0.3%  (40 launches)  -
+  moe_scatter              0.73 ms    0.2%  (40 launches)  -
+  attn_gate_quant          0.61 ms    0.2%  (10 launches)  -
+  hc_lo                    0.52 ms    0.2%  (80 launches)  -
+  attn_prep                0.52 ms    0.2%  (10 launches)  -
+  swiglu_quant             0.46 ms    0.1%  (40 launches)  -
+  gemm_k                   0.43 ms    0.1%  (20 launches)     3.932 MB a call    181.5 GB/s   49.55 TOPS XMX    22 %
+  qsa_ix                   0.41 ms    0.1%  (20 launches)     4.620 MB a call    225.1 GB/s   65.39 TOPS XMX    29 %
+  ple                      0.40 ms    0.1%  (3 launches)  -
+  gemm_v                   0.31 ms    0.1%  (20 launches)     3.932 MB a call    251.2 GB/s   68.60 TOPS XMX    30 %
+  hc_combine               0.23 ms    0.1%  (2 launches)  -
+  hc_norm                  0.19 ms    0.1%  (2 launches)    26.378 MB a call    271.4 GB/s
+  qsa                      0.11 ms    0.0%  (20 launches)  -
+  moe_scan                 0.10 ms    0.0%  (40 launches)  -
+  conv_state_update        0.05 ms    0.0%  (30 launches)  -
+  hc_streams               0.03 ms    0.0%  (1 launches)    20.972 MB a call    728.0 GB/s
+  hc_down1                 0.02 ms    0.0%  (1 launches)     2.302 MB a call    143.7 GB/s
+  hc_up1                   0.02 ms    0.0%  (1 launches)     2.351 MB a call    151.7 GB/s
+  moe_down | Q4_K down                86.09 ms  (80 launches)    123.7 GB/s   10.75 TOPS XMX
+  moe_gateup | IQ4_XS up              64.28 ms  (40 launches)     69.4 GB/s   14.39 TOPS XMX
+  moe_gateup | IQ4_XS gate            61.10 ms  (40 launches)     67.5 GB/s   15.14 TOPS XMX
+
+## F. memory (serverz --ctx auto)
+loaded in 6.2 s | 40 layers | ctx 102400 | chunk 4096 | GPU 10.34 GiB | weights W8 just-in-time
+memory (--ctx auto): device 11.08 GiB = kept free 0.50 + snapshots 0.14 + encoders / speech 0.00 + weights 7.17 + MTP / drafter 0.00 + buffers 1.47 + context 1.70 (12.3 MiB per 1K tokens) + expert margin 0.10 + left 0.00
+(the server was listening after 12 s; the kit stopped it)
+
+# end: the kit finished, 2026-12-25 12:31
