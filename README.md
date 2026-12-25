@@ -72,6 +72,20 @@ The 2026.12.25.01 release adds `--mode fast|balanced|precise`; the old `--fast` 
 | expert cache | 5.27 GiB of 16.25 GiB experts (32%, 3,323 slots) |
 | memory limit / model + buffers | 10.58 GiB / 5.31 GiB |
 
-`--mode fast` is accepted cleanly (`mode: fast (--mode ...)` in the log). Generation is ~12% faster than the old `--fast`; prefill at 25k tokens lands above the old 2,386-2,841 tok/s band. The daily launcher now uses `--mode fast`.
+`--mode fast` is accepted cleanly (`mode: fast (--mode ...)` in the log). Generation is ~12% faster than the old `--fast`; prefill at 25k tokens lands above the old 2,386-2,841 tok/s band. The daily launcher used `--mode fast` at first; see the mode-accuracy note below for where it moved.
+
+### Mode accuracy - upstream guidance and a warm A/B
+
+rizagp ([#123](https://github.com/rizagp/inferzero/issues/123)): `--mode fast` is less exact on code and tables than the default; for long answers with many numbers the default is the safer choice. `--help all` describes fast as one int8 pass, about 1.7x the prompt speed.
+
+Warm re-measurement on the same card (GEN200 = median of 3 runs per mode; prefill = single runs):
+
+| mode | gen (tok/s) | prefill ~4.2k | prefill ~24.8k | n_ctx |
+|---|---|---|---|---|
+| `--mode fast` | 63.6 (1 run) | 2,232 | 2,877 | 114,688 |
+| default (no flag) | 58.1 | 2,024-2,043 | 2,025-2,132 | 102,400 |
+| `--mode balanced` | 58.2 | 1,757-2,018 | 2,027-2,133 | 102,400 |
+
+Default and balanced are within noise of each other; both sit ~9% below fast on generation. Quality spot-checks (markdown table, arithmetic, 24.8k-token nonce recall) passed in both non-fast modes. Practical note: switching between the fast kernel set and the default/balanced set costs a one-time ~300 s kernel recompile; starts inside one family take ~10 s. The daily launcher now runs the default mode.
 
 Everything above is from my own runs; the kit file is the official output, unmodified.
